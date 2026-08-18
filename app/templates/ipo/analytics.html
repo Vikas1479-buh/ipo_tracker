@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}IPO Analytics — IPO Ledger{% endblock %}
+{% block content %}
+<section class="section-sm">
+  <div class="container-xl">
+    <span class="eyebrow">Market Intelligence</span>
+    <h2 class="mt-1 mb-4">IPO Analytics</h2>
+
+    <div class="row g-3 mb-4">
+      <div class="col-md-3 col-6">
+        <div class="stat-card"><div class="stat-icon stat-icon-emerald"><i class="bi bi-graph-up-arrow"></i></div>
+          <div class="stat-value">{{ stats.avg_listing_gain }}%</div><div class="stat-label">Avg Listing Gain</div></div>
+      </div>
+      <div class="col-md-3 col-6">
+        <div class="stat-card"><div class="stat-icon stat-icon-amber"><i class="bi bi-fire"></i></div>
+          <div class="stat-value">₹{{ stats.highest_gmp_value }}</div><div class="stat-label">Highest GMP · {{ stats.highest_gmp_ipo or '—' }}</div></div>
+      </div>
+      <div class="col-md-3 col-6">
+        <div class="stat-card"><div class="stat-icon stat-icon-coral"><i class="bi bi-snow"></i></div>
+          <div class="stat-value">₹{{ stats.lowest_gmp_value }}</div><div class="stat-label">Lowest GMP · {{ stats.lowest_gmp_ipo or '—' }}</div></div>
+      </div>
+      <div class="col-md-3 col-6">
+        <div class="stat-card"><div class="stat-icon stat-icon-blue"><i class="bi bi-trophy"></i></div>
+          <div class="stat-value">{{ stats.most_subscribed_value }}x</div><div class="stat-label">Most Subscribed · {{ stats.most_subscribed_ipo or '—' }}</div></div>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <div class="panel panel-pad">
+          <h6 class="mb-3">Sector-wise IPO Count</h6>
+          <canvas id="sectorChart" height="220"></canvas>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="panel panel-pad">
+          <h6 class="mb-3">Top Listing Gains</h6>
+          <canvas id="gainsChart" height="220"></canvas>
+        </div>
+      </div>
+      <div class="col-lg-12">
+        <div class="panel panel-pad">
+          <h6 class="mb-3">Monthly IPO Statistics</h6>
+          <canvas id="monthlyChart" height="110"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+const palette = ['#D9A441','#1FAE7F','#3D7BD9','#E5484D','#E8A93B','#8B96A8'];
+
+new Chart(document.getElementById('sectorChart'), {
+  type: 'bar',
+  data: {
+    labels: {{ sector_data.labels|tojson }},
+    datasets: [{ label: 'IPOs', data: {{ sector_data.data|tojson }}, backgroundColor: palette }]
+  },
+  options: { responsive: true, plugins: { legend: { display: false } } }
+});
+
+new Chart(document.getElementById('gainsChart'), {
+  type: 'bar',
+  data: {
+    labels: {{ gains_data.labels|tojson }},
+    datasets: [{ label: 'Listing Gain %', data: {{ gains_data.data|tojson }}, backgroundColor: '#1FAE7F' }]
+  },
+  options: { indexAxis: 'y', responsive: true, plugins: { legend: { display: false } } }
+});
+
+new Chart(document.getElementById('monthlyChart'), {
+  type: 'line',
+  data: {
+    labels: {{ monthly_data.labels|tojson }},
+    datasets: [{ label: 'IPOs Opened', data: {{ monthly_data.data|tojson }}, borderColor: '#D9A441', backgroundColor: 'rgba(217,164,65,.15)', fill: true, tension: .3 }]
+  },
+  options: { responsive: true }
+});
+</script>
+{% endblock %}

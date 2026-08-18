@@ -1,0 +1,53 @@
+version: "3.9"
+
+# Assumes DATABASE_URL in .env points at your Supabase PostgreSQL instance —
+# this compose file intentionally does not run a local Postgres container,
+# per the project's "PostgreSQL (Supabase) only" requirement. If DATABASE_URL
+# is left unset, the app falls back to a local SQLite file inside the `web`
+# container, which will NOT persist across `docker compose down`; that
+# fallback is meant for quick local smoke-testing only, not real deployments.
+
+services:
+  web:
+    build: .
+    container_name: ipo_ledger_web
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      # Redis-backed rate limiting/caching so limits are shared correctly
+      # across Gunicorn's multiple workers (in-memory storage would give
+      # each worker its own separate counters, which defeats the purpose).
+      RATELIMIT_STORAGE_URI: redis://redis:6379/1
+      CACHE_TYPE: RedisCache
+      CACHE_REDIS_URL: redis://redis:6379/2
+    volumes:
+      - uploads_data:/app/app/static/images/uploads
+    depends_on:
+      - redis
+    expose:
+      - "5000"
+
+  nginx:
+    image: nginx:alpine
+    container_name: ipo_ledger_nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./app/static:/app/static:ro
+      - uploads_data:/app/static/images/uploads:ro
+    depends_on:
+      - web
+
+  redis:
+    image: redis:7-alpine
+    container_name: ipo_ledger_redis
+    restart: unless-stopped
+    volumes:
+      - redis_data:/data
+
+volumes:
+  uploads_data:
+  redis_data:

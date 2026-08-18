@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}My Profile — IPO Ledger{% endblock %}
+{% block content %}
+<section class="section-sm">
+  <div class="container-xl container-narrow-sm">
+    <span class="eyebrow">Account</span>
+    <h2 class="mb-4 mt-1">Edit profile</h2>
+
+    <div class="panel panel-pad mb-4">
+      <form method="post" action="{{ url_for('auth.profile') }}" enctype="multipart/form-data" novalidate>
+        {{ form.hidden_tag() }}
+
+        <div class="avatar-upload mb-4">
+          <div class="ipo-logo ipo-logo-lg">
+            {% if current_user.avatar_url %}
+              <img src="{{ url_for('static', filename=current_user.avatar_url) }}" alt="Avatar">
+            {% else %}
+              {{ current_user.full_name[:2]|upper }}
+            {% endif %}
+          </div>
+          <div class="flex-grow-1">
+            {{ form.avatar.label(class="form-label") }}
+            {{ form.avatar(class="form-control") }}
+          </div>
+        </div>
+
+        <div class="mb-3">
+          {{ form.full_name.label(class="form-label") }}
+          {{ form.full_name(class="form-control") }}
+        </div>
+        <div class="mb-4">
+          {{ form.email.label(class="form-label") }}
+          {{ form.email(class="form-control") }}
+        </div>
+
+        <div class="form-section-title">Preferences</div>
+        <div class="mb-3 form-check">
+          {{ form.notify_email(class="form-check-input") }}
+          {{ form.notify_email.label(class="form-check-label small") }}
+        </div>
+        <div class="mb-4">
+          {{ form.theme_preference.label(class="form-label") }}
+          {{ form.theme_preference(class="form-select") }}
+          <div class="small text-muted mt-1">This sets your default theme on next visit; you can still toggle it anytime from the navbar.</div>
+        </div>
+
+        {{ form.submit(class="btn btn-gold") }}
+      </form>
+    </div>
+
+    <div class="panel panel-pad">
+      <div class="form-section-title">Change Password</div>
+      <form method="post" action="{{ url_for('auth.change_password') }}" novalidate>
+        {{ password_form.hidden_tag() }}
+        <div class="mb-3">
+          {{ password_form.current_password.label(class="form-label") }}
+          {{ password_form.current_password(class="form-control") }}
+          {% for e in password_form.current_password.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+        </div>
+        <div class="mb-3">
+          {{ password_form.new_password.label(class="form-label") }}
+          {{ password_form.new_password(class="form-control") }}
+          {% for e in password_form.new_password.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+        </div>
+        <div class="mb-4">
+          {{ password_form.confirm_password.label(class="form-label") }}
+          {{ password_form.confirm_password(class="form-control") }}
+          {% for e in password_form.confirm_password.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+        </div>
+        {{ password_form.submit(class="btn btn-outline-line") }}
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

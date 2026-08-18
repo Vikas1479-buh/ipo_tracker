@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Manage Users — Admin{% endblock %}
+{% block content %}
+<div class="row g-0">
+  <div class="col-lg-2 side-nav d-none d-lg-block">
+    <a class="side-link" href="{{ url_for('admin.dashboard') }}"><i class="bi bi-bar-chart-line"></i> Overview</a>
+    <a class="side-link" href="{{ url_for('admin.manage_ipos') }}"><i class="bi bi-file-earmark-text"></i> Manage IPOs</a>
+    <a class="side-link" href="{{ url_for('admin.manage_news') }}"><i class="bi bi-newspaper"></i> Manage News</a>
+    <a class="side-link" href="{{ url_for('admin.manage_categories') }}"><i class="bi bi-tags"></i> Categories</a>
+    <a class="side-link" href="{{ url_for('admin.audit_logs') }}"><i class="bi bi-clock-history"></i> Audit Logs</a>
+    <a class="side-link" href="{{ url_for('admin.export_hub') }}"><i class="bi bi-download"></i> Export Data</a>
+    <a class="side-link" href="{{ url_for('admin.add_ipo') }}"><i class="bi bi-plus-circle"></i> Add IPO</a>
+    <a class="side-link active" href="{{ url_for('admin.manage_users') }}"><i class="bi bi-people"></i> Manage Users</a>
+    <a class="side-link" href="{{ url_for('main.home') }}"><i class="bi bi-house"></i> View Site</a>
+  </div>
+  <div class="col-lg-10">
+    <section class="section-sm">
+      <div class="container-xl">
+        <h2 class="mb-4">Manage Users</h2>
+
+        <form method="get" class="panel panel-pad mb-4 d-flex gap-2">
+          <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Search by name or email…">
+          <button type="submit" class="btn btn-gold btn-sm"><i class="bi bi-search"></i> Search</button>
+          {% if q %}<a href="{{ url_for('admin.manage_users') }}" class="btn btn-outline-line btn-sm">Clear</a>{% endif %}
+        </form>
+
+        <div class="panel">
+          <table class="table table-ipo mb-0">
+            <thead><tr><th class="ps-4">Name</th><th>Email</th><th>Role</th><th>Status</th><th class="pe-4"></th></tr></thead>
+            <tbody>
+              {% for user in users %}
+                <tr>
+                  <td class="ps-4 fw-semibold">{{ user.full_name }}</td>
+                  <td>{{ user.email }}</td>
+                  <td><span class="chip">{{ user.role }}</span></td>
+                  <td>
+                    {% if user.is_active_account %}<span class="badge-status badge-open">Active</span>
+                    {% else %}<span class="badge-status badge-closed">Suspended</span>{% endif %}
+                  </td>
+                  <td class="pe-4 text-end d-flex gap-2 justify-content-end">
+                    <form method="post" action="{{ url_for('admin.toggle_user_role', user_id=user.id) }}">
+                      <button type="submit" class="btn btn-outline-line btn-sm">{{ 'Revoke Admin' if user.is_admin else 'Make Admin' }}</button>
+                    </form>
+                    <form method="post" action="{{ url_for('admin.toggle_user_active', user_id=user.id) }}">
+                      <button type="submit" class="btn btn-outline-line btn-sm">{{ 'Suspend' if user.is_active_account else 'Reactivate' }}</button>
+                    </form>
+                  </td>
+                </tr>
+              {% else %}
+                <tr><td colspan="5" class="text-center text-muted py-4">No users yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        {% if pagination.pages > 1 %}
+          <nav class="mt-4">
+            <ul class="pagination justify-content-center">
+              {% for p in range(1, pagination.pages + 1) %}
+                <li class="page-item {{ 'active' if p == pagination.page }}"><a class="page-link" href="{{ url_for('admin.manage_users', page=p) }}">{{ p }}</a></li>
+              {% endfor %}
+            </ul>
+          </nav>
+        {% endif %}
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}

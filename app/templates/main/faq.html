@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}FAQ — IPO Ledger{% endblock %}
+{% block content %}
+<section class="section-sm">
+  <div class="container-xl container-narrow-md">
+    <span class="eyebrow">Help Center</span>
+    <h2 class="mt-1 mb-4">Frequently Asked Questions</h2>
+
+    <div class="accordion" id="faqAccordion">
+      {% set faqs = [
+        ("What is GMP (Grey Market Premium)?", "GMP is an unofficial, unregulated premium at which IPO shares trade before listing. It's an informal indicator of demand, not a guarantee of listing price."),
+        ("How do I apply to an IPO?", "IPO Ledger is a research tool, not a broker. Use the 'Apply' button as a reminder — actual applications go through your broker or UPI-enabled banking app."),
+        ("What's the difference between Mainboard and SME IPOs?", "Mainboard IPOs list on the main NSE/BSE platforms with larger issue sizes and broader eligibility. SME IPOs are smaller issues listed on dedicated SME platforms with higher minimum lot values."),
+        ("How is Listing Gain % calculated?", "Listing Gain % = ((Listing Price − Issue Price) / Issue Price) × 100, based on the first day of trading."),
+        ("Can I track IPOs without creating an account?", "Yes — browsing, searching, and viewing IPO details is open to everyone. An account is only needed to bookmark IPOs or view your personal dashboard."),
+      ] %}
+      {% for question, answer in faqs %}
+        <div class="accordion-item mb-2 accordion-card">
+          <h2 class="accordion-header">
+            <button class="accordion-button {{ 'collapsed' if not loop.first }}" type="button" data-bs-toggle="collapse" data-bs-target="#faq{{ loop.index }}">
+              {{ question }}
+            </button>
+          </h2>
+          <div id="faq{{ loop.index }}" class="accordion-collapse collapse {{ 'show' if loop.first }}" data-bs-parent="#faqAccordion">
+            <div class="accordion-body text-muted small">{{ answer }}</div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

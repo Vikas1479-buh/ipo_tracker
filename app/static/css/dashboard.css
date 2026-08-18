@@ -1,0 +1,56 @@
+/* =========================================================================
+   dashboard.css — logged-in user dashboard
+   Depends on design tokens defined in style.css
+   ========================================================================= */
+
+/* Dashboard-specific stat card accent (subtle gradient top border) */
+.dash-stat{position:relative;overflow:hidden;}
+.dash-stat::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,var(--gold),var(--emerald));
+}
+
+/* Watchlist grid — CSS Grid, responsive auto-fit */
+.watchlist-grid{
+  display:grid;grid-template-columns:repeat(auto-fill, minmax(280px, 1fr));gap:1.25rem;
+}
+
+/* Recently viewed activity rows */
+.activity-row{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:.85rem 1.25rem;transition:background .15s ease;
+}
+.activity-row:hover{background:var(--paper-dim);}
+.activity-row .activity-time{font-size:.78rem;color:var(--text-500);font-family:var(--font-mono);}
+
+/* Notification bell + unread dot */
+.notif-bell{position:relative;display:inline-flex;}
+.notif-dot{
+  position:absolute;top:-2px;right:-2px;width:9px;height:9px;border-radius:50%;
+  background:var(--coral);border:2px solid var(--card);
+}
+.notif-item{
+  padding:.85rem 1.1rem;border-radius:12px;background:var(--paper-dim);margin-bottom:.6rem;
+  border-left:3px solid var(--gold);
+}
+.notif-item.is-read{border-left-color:var(--line);opacity:.7;}
+
+/* Dashboard sidebar profile snippet */
+.side-nav .profile-snippet{
+  display:flex;align-items:center;gap:.65rem;padding:.75rem;margin-bottom:1rem;
+  border-radius:12px;background:var(--paper-dim);
+}
+.side-nav .profile-snippet .name{font-weight:600;font-size:.88rem;color:var(--text-900);}
+.side-nav .profile-snippet .role{font-size:.72rem;color:var(--text-500);}
+
+/* Personal analytics mini cards */
+.mini-metric{
+  display:flex;flex-direction:column;gap:.15rem;padding:1rem 1.2rem;
+  border-radius:var(--radius-sm);background:var(--paper-dim);
+}
+.mini-metric .mini-value{font-family:var(--font-mono);font-weight:700;font-size:1.3rem;}
+.mini-metric .mini-label{font-size:.75rem;color:var(--text-500);text-transform:uppercase;letter-spacing:.05em;}
+
+@media (max-width:991px){
+  .watchlist-grid{grid-template-columns:repeat(auto-fill, minmax(220px, 1fr));}
+}

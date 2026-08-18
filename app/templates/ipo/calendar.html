@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}IPO Calendar — IPO Ledger{% endblock %}
+{% block content %}
+<section class="section-sm">
+  <div class="container-xl">
+    <span class="eyebrow">Plan Ahead</span>
+    <h2 class="mt-1 mb-4">IPO Calendar</h2>
+
+    <div class="panel">
+      <table class="table table-ipo mb-0">
+        <thead>
+          <tr><th class="ps-4">Company</th><th>Open</th><th>Close</th><th>Listing</th><th>Status</th><th class="pe-4"></th></tr>
+        </thead>
+        <tbody>
+          {% for ipo in ipos %}
+            <tr>
+              <td class="ps-4 fw-semibold">{{ ipo.company_name }}</td>
+              <td class="font-mono">{{ ipo.issue_open_date.strftime('%d %b %Y') if ipo.issue_open_date else '—' }}</td>
+              <td class="font-mono">{{ ipo.issue_close_date.strftime('%d %b %Y') if ipo.issue_close_date else '—' }}</td>
+              <td class="font-mono">{{ ipo.listing_date.strftime('%d %b %Y') if ipo.listing_date else 'TBA' }}</td>
+              <td><span class="badge-status badge-{{ ipo.computed_status }}">{{ ipo.computed_status|capitalize }}</span></td>
+              <td class="pe-4"><a href="{{ url_for('ipo.detail', slug=ipo.slug) }}" class="btn btn-outline-line btn-sm">View</a></td>
+            </tr>
+          {% else %}
+            <tr><td colspan="6" class="text-center text-muted py-5">No IPO dates published yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}

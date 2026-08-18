@@ -1,0 +1,64 @@
+/* =========================================================================
+   animations.css — keyframes, page transitions, hover/reveal motion
+   ========================================================================= */
+
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:0.001ms !important; transition-duration:0.001ms !important;}
+}
+
+/* ---------- Page load transition ---------- */
+body{animation:pageFadeIn .35s ease both;}
+@keyframes pageFadeIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+
+/* ---------- Ticker scroll ---------- */
+.ticker-track{animation:ticker-scroll 34s linear infinite;}
+.ticker-wrap:hover .ticker-track{animation-play-state:paused;}
+@keyframes ticker-scroll{
+  0%{transform:translateX(0);}
+  100%{transform:translateX(-50%);}
+}
+
+/* ---------- Reveal on scroll ---------- */
+.fade-in-up{animation:fadeInUp .5s ease both;}
+@keyframes fadeInUp{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+
+.reveal{opacity:0;}
+.reveal.fade-in-up{opacity:1;}
+
+/* ---------- Skeleton shimmer ---------- */
+@keyframes skeleton-loading{0%{background-position:100% 50%;}100%{background-position:0 50%;}}
+.skeleton{animation:skeleton-loading 1.4s ease infinite;}
+
+/* ---------- Spinners ---------- */
+@keyframes spin{to{transform:rotate(360deg);}}
+.spinner-gold, .btn-loading::after{animation:spin .7s linear infinite;}
+
+/* ---------- Hover motion (applied via existing component classes) ---------- */
+.stat-card, .ipo-card, .btn-icon, .footer-social, .panel.hoverable{
+  transition:transform .2s ease, box-shadow .2s ease, background .15s ease, color .15s ease;
+}
+.stat-card:hover, .ipo-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-soft);}
+.btn-icon:hover, .footer-social:hover{transform:translateY(-1px);}
+.btn-gold, .btn-outline-line, .btn-ghost-dark, .btn-danger-line{
+  transition:filter .15s ease, transform .15s ease, background .15s ease, color .15s ease;
+}
+
+/* ---------- Toast entrance ---------- */
+.toast.showing{animation:toastIn .25s ease both;}
+@keyframes toastIn{from{opacity:0;transform:translateX(16px);}to{opacity:1;transform:translateX(0);}}
+
+/* ---------- Counter pulse (used briefly while animating stat numbers) ---------- */
+.counting{animation:countPulse .6s ease;}
+@keyframes countPulse{0%{opacity:.4;}100%{opacity:1;}}
+
+/* ---------- Search dropdown entrance ---------- */
+.search-dropdown{animation:dropdownIn .18s ease both;}
+@keyframes dropdownIn{from{opacity:0;transform:translateY(-6px);}to{opacity:1;transform:translateY(0);}}
+
+/* ---------- Sidebar link active shift ---------- */
+.side-nav .side-link{transition:background .15s ease, color .15s ease, padding-left .15s ease;}
+.side-nav .side-link:hover{padding-left:1.05rem;}
+
+/* ---------- Bookmark star pop ---------- */
+.bookmark-pop{animation:bookmarkPop .35s cubic-bezier(.34,1.56,.64,1);}
+@keyframes bookmarkPop{0%{transform:scale(1);}50%{transform:scale(1.25);}100%{transform:scale(1);}}

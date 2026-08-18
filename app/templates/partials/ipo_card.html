@@ -1,0 +1,49 @@
+{# Expects: ipo #}
+<div class="ipo-card reveal">
+  <div class="ipo-card-top">
+    <div class="ipo-logo">
+      {% if ipo.logo_url %}
+        <img src="{{ url_for('static', filename=ipo.logo_url) }}" alt="{{ ipo.company_name }}">
+      {% else %}
+        {{ ipo.company_name[:2]|upper }}
+      {% endif %}
+    </div>
+    <div>
+      <p class="ipo-name">{{ ipo.company_name }}</p>
+      <p class="ipo-sector mb-0">{{ ipo.sector or '—' }} · {{ ipo.ipo_type or 'Mainboard' }}</p>
+    </div>
+    <span class="badge-status badge-{{ ipo.computed_status }} ms-auto">{{ ipo.computed_status|capitalize }}</span>
+  </div>
+  <div class="ipo-card-body">
+    <div class="ipo-meta-row">
+      <span>Price Band</span>
+      <span class="v">
+        {% if ipo.price_band_low %}₹{{ ipo.price_band_low }} – ₹{{ ipo.price_band_high }}{% else %}TBA{% endif %}
+      </span>
+    </div>
+    <div class="ipo-meta-row">
+      <span>Lot Size</span>
+      <span class="v">{{ ipo.lot_size or '—' }}</span>
+    </div>
+    <div class="ipo-meta-row">
+      <span>GMP</span>
+      <span class="v">₹{{ ipo.gmp or 0 }}</span>
+    </div>
+    <div class="ipo-meta-row">
+      <span>{{ 'Listing Gain' if ipo.computed_status == 'listed' else 'Issue Closes' }}</span>
+      <span class="v">
+        {% if ipo.computed_status == 'listed' %}
+          {% if ipo.listing_gain_pct is not none %}
+            <span class="{{ 'gain-pos' if ipo.listing_gain_pct >= 0 else 'gain-neg' }}">{{ ipo.listing_gain_pct }}%</span>
+          {% else %}—{% endif %}
+        {% else %}
+          {{ ipo.issue_close_date.strftime('%d %b') if ipo.issue_close_date else '—' }}
+        {% endif %}
+      </span>
+    </div>
+  </div>
+  <div class="ipo-card-foot">
+    <span class="chip">{{ ipo.exchange or 'NSE' }}</span>
+    <a href="{{ url_for('ipo.detail', slug=ipo.slug) }}" class="btn btn-outline-line btn-sm">View Details →</a>
+  </div>
+</div>

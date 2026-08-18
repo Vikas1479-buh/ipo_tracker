@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}{{ article.title }} — IPO Ledger News{% endblock %}
+{% block content %}
+<section class="section-sm">
+  <div class="container-xl container-narrow-md">
+    <div class="d-flex align-items-center gap-2 mb-3">
+      <span class="badge-pill badge-info">{{ article.category }}</span>
+      {% if article.is_trending %}<span class="badge-pill badge-warn"><i class="bi bi-fire"></i> Trending</span>{% endif %}
+      <span class="text-muted small">{{ article.published_at.strftime('%d %b %Y') }}</span>
+    </div>
+    <h2 class="mb-3">{{ article.title }}</h2>
+    <p class="lead text-muted">{{ article.summary }}</p>
+
+    {% if article.ipo %}
+      <a href="{{ url_for('ipo.detail', slug=article.ipo.slug) }}" class="chip mb-4 d-inline-flex">
+        <i class="bi bi-link-45deg"></i>&nbsp;Related IPO: {{ article.ipo.company_name }}
+      </a>
+    {% endif %}
+
+    <div class="panel panel-pad mb-4">
+      <p class="mb-0 text-preline">{{ article.content or article.summary }}</p>
+    </div>
+
+    <a href="{{ url_for('main.news') }}" class="btn btn-outline-line btn-sm">← Back to News</a>
+
+    {% if related %}
+      <h5 class="mt-5 mb-3">More in {{ article.category }}</h5>
+      <div class="panel">
+        {% for r in related %}
+          <a href="{{ url_for('main.news_detail', slug=r.slug) }}" class="d-flex justify-content-between align-items-center py-3 px-4 {{ 'border-bottom' if not loop.last }} text-decoration-none">
+            <span class="small fw-semibold">{{ r.title }}</span>
+            <span class="text-muted small">{{ r.published_at.strftime('%d %b') }}</span>
+          </a>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

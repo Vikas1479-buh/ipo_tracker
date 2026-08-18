@@ -1,0 +1,36 @@
+/* =========================================================================
+   responsive.css — shared breakpoints (mobile-first overrides)
+   Page-specific breakpoints live alongside their page family
+   (see auth.css / dashboard.css / admin.css for those).
+   ========================================================================= */
+
+/* ---------- Large tablets / small desktops ---------- */
+@media (max-width:991px){
+  .hero{padding:3.5rem 0 3rem;}
+  .section{padding:3rem 0;}
+  .grid-2{grid-template-columns:1fr;}
+  .side-nav{min-height:auto;border-right:none;border-bottom:1px solid var(--line);}
+}
+
+/* ---------- Tablets ---------- */
+@media (max-width:768px){
+  .section-head{align-items:flex-start;}
+  .hero-search{flex-direction:column;}
+  .table-ipo{font-size:.85rem;}
+}
+
+/* ---------- Phones ---------- */
+@media (max-width:576px){
+  .container-xl{padding:0 1rem;}
+  .stat-card .stat-value{font-size:1.5rem;}
+  .hero h1{font-size:2rem;}
+  .panel-pad{padding:1.25rem;}
+  .footer-ipo{padding:2.5rem 0 1.5rem;}
+  .ticker-item{font-size:.75rem;}
+}
+
+/* ---------- Very small phones ---------- */
+@media (max-width:400px){
+  .navbar-ipo .navbar-brand{font-size:1.1rem;}
+  .btn-gold, .btn-outline-line{padding:.5rem 1rem;font-size:.9rem;}
+}

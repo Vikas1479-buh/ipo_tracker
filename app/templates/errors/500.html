@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Server Error — IPO Ledger{% endblock %}
+{% block content %}
+<section class="section text-center">
+  <div class="container-xl container-narrow-sm">
+    <div class="empty-state">
+      <div class="empty-icon empty-icon-lg">
+        <i class="bi bi-exclamation-octagon"></i>
+      </div>
+      <div class="eyebrow">Error 500</div>
+      <h2 class="display mt-2 mb-3">Something broke on our end.</h2>
+      <p class="text-muted mb-4">We've logged the issue and our team has been notified. Please try again in a moment.</p>
+      <a href="{{ url_for('main.home') }}" class="btn btn-gold"><i class="bi bi-house"></i> Back to Home</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

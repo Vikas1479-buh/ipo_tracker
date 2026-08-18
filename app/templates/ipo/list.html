@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+{% block title %}Browse IPOs — IPO Ledger{% endblock %}
+{% block content %}
+<section class="section-sm">
+  <div class="container-xl">
+    <span class="eyebrow">Full Directory</span>
+    <h2 class="mt-1 mb-4">Browse all IPOs</h2>
+
+    <form method="get" class="panel panel-pad mb-4" id="filterForm">
+      <div class="row g-3">
+        <div class="col-lg-5">
+          <label class="form-label">Search</label>
+          <div class="position-relative" id="searchAutocompleteWrap">
+            <input type="text" name="q" id="searchInput" autocomplete="off"
+                   value="{{ request.args.get('q','') }}" class="form-control" placeholder="Company name…">
+            <div class="search-dropdown d-none" id="searchDropdown"></div>
+          </div>
+        </div>
+        <div class="col-lg-3 col-md-6">
+          <label class="form-label">Fiscal Year</label>
+          <select name="year" class="form-select">
+            <option value="">All Years</option>
+            {% for y in years %}
+              <option value="{{ y }}" {% if year == y %}selected{% endif %}>{{ y }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-lg-4 col-md-6">
+          <label class="form-label">Sort by</label>
+          <select name="sort" class="form-select">
+            <option value="recent" {% if sort=='recent' %}selected{% endif %}>Most recent</option>
+            <option value="name_asc" {% if sort=='name_asc' %}selected{% endif %}>Name A–Z</option>
+            <option value="gain_desc" {% if sort=='gain_desc' %}selected{% endif %}>Highest gain</option>
+            <option value="open_date" {% if sort=='open_date' %}selected{% endif %}>Open date</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row g-3 mt-1">
+        <div class="col-lg-3">
+          <label class="form-label">Sector <span class="text-muted small">(multi-select)</span></label>
+          <div class="status-pill-group">
+            {% for value, label in form.sector.choices if value %}
+              <div class="form-check form-check-inline">
+                <input class="form-check-input" type="checkbox" name="sector" value="{{ value }}" id="sec-{{ loop.index }}"
+                       {% if value in selected_sectors %}checked{% endif %}>
+                <label class="form-check-label small" for="sec-{{ loop.index }}">{{ label }}</label>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+        <div class="col-lg-3">
+          <label class="form-label">Exchange <span class="text-muted small">(multi-select)</span></label>
+          <div class="status-pill-group">
+            {% for value in ["NSE", "BSE"] %}
+              <div class="form-check form-check-inline">
+                <input class="form-check-input" type="checkbox" name="exchange" value="{{ value }}" id="exc-{{ value }}"
+                       {% if value in selected_exchanges %}checked{% endif %}>
+                <label class="form-check-label small" for="exc-{{ value }}">{{ value }}</label>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+        <div class="col-lg-3">
+          <label class="form-label">Status <span class="text-muted small">(multi-select)</span></label>
+          <div class="status-pill-group">
+            {% for value in ["upcoming", "open", "closed", "listed"] %}
+              <div class="form-check form-check-inline">
+                <input class="form-check-input" type="checkbox" name="status" value="{{ value }}" id="st-{{ value }}"
+                       {% if value in selected_statuses %}checked{% endif %}>
+                <label class="form-check-label small" for="st-{{ value }}">{{ value|capitalize }}</label>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+        <div class="col-lg-3">
+          <label class="form-label">Issue Price Range (₹)</label>
+          <div class="d-flex gap-2">
+            <input type="number" name="price_min" class="form-control" placeholder="Min" value="{{ price_min if price_min is not none else '' }}">
+            <input type="number" name="price_max" class="form-control" placeholder="Max" value="{{ price_max if price_max is not none else '' }}">
+          </div>
+        </div>
+      </div>
+
+      <div class="d-flex gap-2 mt-3">
+        <button type="submit" class="btn btn-gold btn-sm">Apply Filters</button>
+        <a href="{{ url_for('ipo.list_ipos') }}" class="btn btn-outline-line btn-sm">Reset</a>
+        <a href="{{ url_for('ipo.export_csv') }}" class="btn btn-outline-line btn-sm ms-auto">Export CSV ⬇</a>
+      </div>
+    </form>
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <span class="text-muted small">{{ pagination.total }} IPO{{ 's' if pagination.total != 1 }} found</span>
+      <div class="btn-group btn-group-sm">
+        <a href="{{ url_for('ipo.list_ipos', status='upcoming') }}" class="btn btn-outline-line">Upcoming</a>
+        <a href="{{ url_for('ipo.list_ipos', status='open') }}" class="btn btn-outline-line">Open</a>
+        <a href="{{ url_for('ipo.list_ipos', status='closed') }}" class="btn btn-outline-line">Closed</a>
+        <a href="{{ url_for('ipo.list_ipos', status='listed') }}" class="btn btn-outline-line">Listed</a>
+      </div>
+    </div>
+
+    <div id="ipoResultsSkeleton" class="grid-auto-fit mb-4 d-none">
+      {% for _ in range(6) %}
+        <div class="panel panel-pad">
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <div class="skeleton skeleton-avatar"></div>
+            <div class="flex-grow-1">
+              <div class="skeleton skeleton-title"></div>
+              <div class="skeleton skeleton-text skeleton-w40"></div>
+            </div>
+          </div>
+          <div class="skeleton skeleton-text"></div>
+          <div class="skeleton skeleton-text"></div>
+          <div class="skeleton skeleton-text skeleton-w70"></div>
+        </div>
+      {% endfor %}
+    </div>
+
+    {% if ipos %}
+      <div class="row g-4">
+        {% for ipo in ipos %}
+          <div class="col-lg-4 col-md-6">{% include "partials/ipo_card.html" %}</div>
+        {% endfor %}
+      </div>
+
+      {% if pagination.pages > 1 %}
+        <nav class="mt-5">
+          <ul class="pagination justify-content-center">
+            {% set args_no_page = request.args.to_dict(flat=True) %}
+            {% set _ = args_no_page.pop('page', None) %}
+            {% for p in range(1, pagination.pages + 1) %}
+              <li class="page-item {{ 'active' if p == pagination.page }}">
+                <a class="page-link" href="{{ url_for('ipo.list_ipos', page=p, **args_no_page) }}">{{ p }}</a>
+              </li>
+            {% endfor %}
+          </ul>
+        </nav>
+      {% endif %}
+    {% else %}
+      <div class="panel">
+        <div class="empty-state">
+          <div class="empty-icon"><i class="bi bi-search"></i></div>
+          <h6>No IPOs match your filters</h6>
+          <p class="text-muted small mb-3">Try adjusting your search or filters, or check back later.</p>
+          <a href="{{ url_for('ipo.list_ipos') }}" class="btn btn-outline-line btn-sm">Clear filters</a>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+  const input = document.getElementById('searchInput');
+  const dropdown = document.getElementById('searchDropdown');
+  const wrap = document.getElementById('searchAutocompleteWrap');
+  if (!input || !dropdown) return;
+
+  let debounceTimer;
+
+  input.addEventListener('input', () => {
+    clearTimeout(debounceTimer);
+    const q = input.value.trim();
+    if (q.length < 2) {
+      dropdown.classList.add('d-none');
+      dropdown.innerHTML = '';
+      return;
+    }
+    debounceTimer = setTimeout(() => {
+      fetch("{{ url_for('ipo.autocomplete') }}?q=" + encodeURIComponent(q))
+        .then(r => r.json())
+        .then(data => {
+          if (!data.results.length) {
+            dropdown.innerHTML = '<div class="search-dropdown-empty">No matching IPOs</div>';
+          } else {
+            dropdown.innerHTML = data.results.map(r =>
+              `<a href="${r.url}" class="search-dropdown-item">
+                 <span class="badge-status badge-${r.status}">${r.status}</span>
+                 <span class="flex-grow-1">${r.name}</span>
+                 <span class="text-muted small">${r.sector || ''}</span>
+               </a>`
+            ).join('');
+          }
+          dropdown.classList.remove('d-none');
+        })
+        .catch(() => dropdown.classList.add('d-none'));
+    }, 250);
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!wrap.contains(e.target)) dropdown.classList.add('d-none');
+  });
+})();
+</script>
+{% endblock %}

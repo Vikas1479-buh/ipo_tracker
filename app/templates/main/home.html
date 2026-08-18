@@ -1,0 +1,325 @@
+{% extends "base.html" %}
+{% block title %}IPO Ledger — Track IPOs, GMP & Listing Gains{% endblock %}
+
+{% block content %}
+
+<section class="hero">
+  <div class="container-xl">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-7">
+        <span class="eyebrow">Independent IPO Research</span>
+        <h1 class="mt-3 mb-3">Every IPO.<br>One clean ledger.</h1>
+        <p class="lead mb-4">Price bands, grey market premium, subscription momentum, and listing performance — tracked in one place, updated as the market moves.</p>
+
+        {% if current_user.is_authenticated %}
+        <form action="{{ url_for('ipo.list_ipos') }}" method="get" class="hero-search d-flex gap-2 mb-4 position-relative" id="heroSearchWrap">
+          <input type="text" name="q" id="heroSearchInput" autocomplete="off" placeholder="Search by company name, e.g. &quot;Tata&quot;">
+          <button type="submit" class="btn btn-gold">Search</button>
+          <div class="search-dropdown d-none" id="heroSearchDropdown"></div>
+        </form>
+
+        <div class="d-flex gap-2 flex-wrap">
+          <a href="{{ url_for('ipo.list_ipos', status='open') }}" class="btn btn-ghost-dark btn-sm">Open IPOs</a>
+          <a href="{{ url_for('ipo.list_ipos', status='upcoming') }}" class="btn btn-ghost-dark btn-sm">Upcoming</a>
+          <a href="{{ url_for('ipo.calendar') }}" class="btn btn-ghost-dark btn-sm">Calendar</a>
+        </div>
+        {% else %}
+        <div class="d-flex gap-2 flex-wrap mb-3">
+          <a href="{{ url_for('auth.register') }}" class="btn btn-gold">Sign Up Free</a>
+          <a href="{{ url_for('auth.login') }}" class="btn btn-outline-line">Log In</a>
+        </div>
+        <p class="small text-muted mb-0">Free forever. No credit card required.</p>
+        {% endif %}
+      </div>
+      <div class="col-lg-5">
+        {% if current_user.is_authenticated %}
+        <div class="row g-3">
+          <div class="col-6">
+            <div class="stat-card hero-stat-card">
+              <div class="stat-icon stat-icon-amber"><i class="bi bi-file-earmark-text"></i></div>
+              <div class="stat-value" data-counter="{{ stats.total_ipos }}">0</div>
+              <div class="stat-label">Total IPOs Tracked</div>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="stat-card hero-stat-card">
+              <div class="stat-icon stat-icon-emerald"><i class="bi bi-graph-up-arrow"></i></div>
+              <div class="stat-value" data-counter="{{ stats.avg_gain }}" data-decimals="2" data-suffix="%">0%</div>
+              <div class="stat-label">Avg. Listing Gain</div>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="stat-card hero-stat-card">
+              <div class="stat-icon stat-icon-blue-soft"><i class="bi bi-clock-history"></i></div>
+              <div class="stat-value" data-counter="{{ stats.upcoming_count }}">0</div>
+              <div class="stat-label">Upcoming IPOs</div>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="stat-card hero-stat-card">
+              <div class="stat-icon stat-icon-amber"><i class="bi bi-unlock"></i></div>
+              <div class="stat-value" data-counter="{{ stats.open_count }}">0</div>
+              <div class="stat-label">Currently Open</div>
+            </div>
+          </div>
+        </div>
+        {% else %}
+        <div class="row g-3">
+          <div class="col-6">
+            <div class="stat-card hero-stat-card" style="opacity: 0.5; filter: blur(2px);">
+              <div class="stat-icon stat-icon-amber"><i class="bi bi-file-earmark-text"></i></div>
+              <div class="stat-value">—</div>
+              <div class="stat-label">Total IPOs Tracked</div>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="stat-card hero-stat-card" style="opacity: 0.5; filter: blur(2px);">
+              <div class="stat-icon stat-icon-emerald"><i class="bi bi-graph-up-arrow"></i></div>
+              <div class="stat-value">—</div>
+              <div class="stat-label">Avg. Listing Gain</div>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="stat-card hero-stat-card" style="opacity: 0.5; filter: blur(2px);">
+              <div class="stat-icon stat-icon-blue-soft"><i class="bi bi-clock-history"></i></div>
+              <div class="stat-value">—</div>
+              <div class="stat-label">Upcoming IPOs</div>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="stat-card hero-stat-card" style="opacity: 0.5; filter: blur(2px);">
+              <div class="stat-icon stat-icon-amber"><i class="bi bi-unlock"></i></div>
+              <div class="stat-value">—</div>
+              <div class="stat-label">Currently Open</div>
+            </div>
+          </div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+{% if current_user.is_authenticated %}
+
+<section class="section-sm">
+  <div class="container-xl">
+    <div class="grid-auto-fit">
+      <div class="stat-card">
+        <div class="stat-icon stat-icon-amber"><i class="bi bi-file-earmark-text"></i></div>
+        <div class="stat-value" data-counter="{{ stats.total_ipos }}">0</div>
+        <div class="stat-label">Total IPOs Tracked</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon stat-icon-blue-soft"><i class="bi bi-clock-history"></i></div>
+        <div class="stat-value" data-counter="{{ stats.upcoming_count }}">0</div>
+        <div class="stat-label">Upcoming IPOs</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon stat-icon-emerald"><i class="bi bi-unlock"></i></div>
+        <div class="stat-value" data-counter="{{ stats.open_count }}">0</div>
+        <div class="stat-label">Open IPOs</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon stat-icon-blue"><i class="bi bi-graph-up-arrow"></i></div>
+        <div class="stat-value" data-counter="{{ stats.listed_count }}">0</div>
+        <div class="stat-label">Listed IPOs</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon stat-icon-emerald"><i class="bi bi-percent"></i></div>
+        <div class="stat-value" data-counter="{{ stats.avg_gain }}" data-decimals="2" data-suffix="%">0%</div>
+        <div class="stat-label">Avg. Listing Gain</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon stat-icon-coral"><i class="bi bi-trophy"></i></div>
+        <div class="stat-value">{{ stats.most_subscribed_value }}x</div>
+        <div class="stat-label">Most Subscribed · {{ stats.most_subscribed_name }}</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section-sm">
+  <div class="container-xl">
+    <div class="section-head">
+      <div><span class="eyebrow">Bidding Now</span><h2>Open IPOs</h2></div>
+      <a href="{{ url_for('ipo.list_ipos', status='open') }}" class="btn btn-outline-line btn-sm">View all</a>
+    </div>
+    {% if open_ipos %}
+      <div class="row g-4">
+        {% for ipo in open_ipos %}
+          <div class="col-lg-4 col-md-6">{% include "partials/ipo_card.html" %}</div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="panel"><div class="empty-state"><div class="empty-icon"><i class="bi bi-unlock"></i></div><h6>No IPOs open right now</h6><p class="text-muted small mb-0">Check back soon — new issues open regularly.</p></div></div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section-sm section-alt">
+  <div class="container-xl">
+    <div class="section-head">
+      <div><span class="eyebrow">On the Horizon</span><h2>Upcoming IPOs</h2></div>
+      <a href="{{ url_for('ipo.list_ipos', status='upcoming') }}" class="btn btn-outline-line btn-sm">View all</a>
+    </div>
+    {% if upcoming %}
+      <div class="row g-4">
+        {% for ipo in upcoming %}
+          <div class="col-lg-4 col-md-6">{% include "partials/ipo_card.html" %}</div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="panel"><div class="empty-state"><div class="empty-icon"><i class="bi bi-calendar-plus"></i></div><h6>No upcoming IPOs announced yet</h6><p class="text-muted small mb-0">New listings will appear here as soon as they're announced.</p></div></div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section-sm">
+  <div class="container-xl">
+    <div class="section-head">
+      <div><span class="eyebrow">Just Debuted</span><h2>Recently Listed</h2></div>
+      <a href="{{ url_for('ipo.list_ipos', status='listed') }}" class="btn btn-outline-line btn-sm">View all</a>
+    </div>
+    {% if recently_listed %}
+      <div class="row g-4">
+        {% for ipo in recently_listed %}
+          <div class="col-lg-4 col-md-6">{% include "partials/ipo_card.html" %}</div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="panel"><div class="empty-state"><div class="empty-icon"><i class="bi bi-flag"></i></div><h6>No IPOs have listed recently</h6><p class="text-muted small mb-0">Recently listed IPOs and their debut performance will show up here.</p></div></div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section-sm section-alt">
+  <div class="container-xl">
+    <div class="section-head">
+      <div><span class="eyebrow">Top Movers</span><h2>Top Gainers</h2></div>
+      <a href="{{ url_for('ipo.analytics') }}" class="btn btn-outline-line btn-sm">Full analytics</a>
+    </div>
+    {% if top_performing %}
+      <div class="row g-4">
+        {% for ipo in top_performing %}
+          <div class="col-lg-4 col-md-6">{% include "partials/ipo_card.html" %}</div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="panel"><div class="empty-state"><div class="empty-icon"><i class="bi bi-bar-chart"></i></div><h6>No listing gain data yet</h6><p class="text-muted small mb-0">Top gainers will appear here once IPOs list and start trading.</p></div></div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section-sm">
+  <div class="container-xl">
+    <div class="section-head">
+      <div><span class="eyebrow">Stay Informed</span><h2>Latest News</h2></div>
+      <a href="{{ url_for('main.news') }}" class="btn btn-outline-line btn-sm">View all news</a>
+    </div>
+    {% if latest_news %}
+      <div class="panel">
+        {% for article in latest_news %}
+          <div class="d-flex justify-content-between align-items-center py-3 px-4 {{ 'border-bottom' if not loop.last }}">
+            <div class="d-flex align-items-center gap-3">
+              <span class="badge-pill badge-info">{{ article.category }}</span>
+              <span class="fw-semibold">{{ article.title }}</span>
+              <span class="text-muted small">{{ article.published_at.strftime('%d %b') }}</span>
+            </div>
+            <a href="{{ url_for('main.news_detail', slug=article.slug) }}" class="btn btn-outline-line btn-sm">Read more</a>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="panel"><div class="empty-state"><div class="empty-icon"><i class="bi bi-newspaper"></i></div><h6>No news yet</h6></div></div>
+    {% endif %}
+  </div>
+</section>
+
+{% else %}
+
+{# ── CTA for unauthenticated users ── #}
+<section class="section-sm">
+  <div class="container-xl">
+    <div class="panel panel-pad py-5 text-center">
+      <i class="bi bi-lock" style="font-size: 2.5rem; color: var(--color-text-muted); display: block; margin-bottom: 1rem;"></i>
+      <h3 class="mb-2">Sign in to explore IPOs</h3>
+      <p class="text-muted mb-4" style="max-width: 480px; margin: 0 auto;">Create a free account to browse upcoming, open, and recently listed IPOs with live GMP, subscription trends, and listing performance data.</p>
+      <div class="d-flex gap-2 justify-content-center">
+        <a href="{{ url_for('auth.register') }}" class="btn btn-gold">Sign Up Free</a>
+        <a href="{{ url_for('auth.login') }}" class="btn btn-outline-line">Log In</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section-sm section-alt">
+  <div class="container-xl">
+    <div class="row g-4 text-center">
+      <div class="col-md-4">
+        <div class="panel panel-pad py-4">
+          <i class="bi bi-graph-up-arrow" style="font-size: 2rem; color: var(--color-emerald); display: block; margin-bottom: 0.75rem;"></i>
+          <h6 class="mb-1">Live GMP Tracking</h6>
+          <p class="text-muted small mb-0">Track grey market premiums in real-time across all active IPOs.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="panel panel-pad py-4">
+          <i class="bi bi-bar-chart-line" style="font-size: 2rem; color: var(--color-blue); display: block; margin-bottom: 0.75rem;"></i>
+          <h6 class="mb-1">Subscription Analytics</h6>
+          <p class="text-muted small mb-0">Monitor retail, QIB, and NII subscription trends day by day.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="panel panel-pad py-4">
+          <i class="bi bi-bookmark-star" style="font-size: 2rem; color: var(--color-amber); display: block; margin-bottom: 0.75rem;"></i>
+          <h6 class="mb-1">Personal Watchlist</h6>
+          <p class="text-muted small mb-0">Bookmark IPOs and get a personal dashboard with portfolio insights.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endif %}
+
+{% endblock %}
+
+{% block extra_js %}
+{% if current_user.is_authenticated %}
+<script>
+(function () {
+  const input = document.getElementById('heroSearchInput');
+  const dropdown = document.getElementById('heroSearchDropdown');
+  const wrap = document.getElementById('heroSearchWrap');
+  if (!input || !dropdown) return;
+
+  let debounceTimer;
+  input.addEventListener('input', () => {
+    clearTimeout(debounceTimer);
+    const q = input.value.trim();
+    if (q.length < 2) { dropdown.classList.add('d-none'); dropdown.innerHTML = ''; return; }
+    debounceTimer = setTimeout(() => {
+      fetch("{{ url_for('ipo.autocomplete') }}?q=" + encodeURIComponent(q))
+        .then(r => r.json())
+        .then(data => {
+          dropdown.innerHTML = data.results.length
+            ? data.results.map(r => `<a href="${r.url}" class="search-dropdown-item">
+                 <span class="badge-status badge-${r.status}">${r.status}</span>
+                 <span class="flex-grow-1">${r.name}</span>
+                 <span class="text-muted small">${r.sector || ''}</span>
+               </a>`).join('')
+            : '<div class="search-dropdown-empty">No matching IPOs</div>';
+          dropdown.classList.remove('d-none');
+        })
+        .catch(() => dropdown.classList.add('d-none'));
+    }, 250);
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!wrap.contains(e.target)) dropdown.classList.add('d-none');
+  });
+})();
+</script>
+{% endif %}
+{% endblock %}

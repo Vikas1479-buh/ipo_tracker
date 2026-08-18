@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Export Data — Admin{% endblock %}
+{% block content %}
+<div class="row g-0">
+  <div class="col-lg-2 side-nav d-none d-lg-block">
+    <a class="side-link" href="{{ url_for('admin.dashboard') }}"><i class="bi bi-bar-chart-line"></i> Overview</a>
+    <a class="side-link" href="{{ url_for('admin.manage_ipos') }}"><i class="bi bi-file-earmark-text"></i> Manage IPOs</a>
+    <a class="side-link" href="{{ url_for('admin.manage_news') }}"><i class="bi bi-newspaper"></i> Manage News</a>
+    <a class="side-link" href="{{ url_for('admin.manage_categories') }}"><i class="bi bi-tags"></i> Categories</a>
+    <a class="side-link" href="{{ url_for('admin.manage_users') }}"><i class="bi bi-people"></i> Manage Users</a>
+    <a class="side-link" href="{{ url_for('admin.audit_logs') }}"><i class="bi bi-clock-history"></i> Audit Logs</a>
+    <a class="side-link active" href="{{ url_for('admin.export_hub') }}"><i class="bi bi-download"></i> Export Data</a>
+    <a class="side-link" href="{{ url_for('main.home') }}"><i class="bi bi-house"></i> View Site</a>
+  </div>
+  <div class="col-lg-10">
+    <section class="section-sm">
+      <div class="container-xl">
+        <h2 class="mb-4">Export Data</h2>
+        <div class="grid-auto-fit">
+          <div class="panel panel-pad">
+            <div class="stat-icon stat-icon-amber mb-3"><i class="bi bi-file-earmark-text"></i></div>
+            <h6>IPO Data</h6>
+            <p class="text-muted small">All tracked IPOs with pricing, dates, GMP, and status.</p>
+            <a href="{{ url_for('ipo.export_csv') }}" class="btn btn-outline-line btn-sm"><i class="bi bi-download"></i> Export CSV</a>
+          </div>
+          <div class="panel panel-pad">
+            <div class="stat-icon stat-icon-blue mb-3"><i class="bi bi-people"></i></div>
+            <h6>Users</h6>
+            <p class="text-muted small">All registered users with role and account status.</p>
+            <a href="{{ url_for('admin.export_users_csv') }}" class="btn btn-outline-line btn-sm"><i class="bi bi-download"></i> Export CSV</a>
+          </div>
+          <div class="panel panel-pad">
+            <div class="stat-icon stat-icon-emerald mb-3"><i class="bi bi-newspaper"></i></div>
+            <h6>News Articles</h6>
+            <p class="text-muted small">All published news articles with category and trending flag.</p>
+            <a href="{{ url_for('admin.export_news_csv') }}" class="btn btn-outline-line btn-sm"><i class="bi bi-download"></i> Export CSV</a>
+          </div>
+          <div class="panel panel-pad">
+            <div class="stat-icon stat-icon-coral mb-3"><i class="bi bi-clock-history"></i></div>
+            <h6>Audit Logs</h6>
+            <p class="text-muted small">Full admin action trail for compliance and review.</p>
+            <a href="{{ url_for('admin.export_audit_logs_csv') }}" class="btn btn-outline-line btn-sm"><i class="bi bi-download"></i> Export CSV</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}

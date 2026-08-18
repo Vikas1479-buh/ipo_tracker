@@ -1,0 +1,218 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — IPO Ledger{% endblock %}
+{% block content %}
+<div class="row g-0">
+  <div class="col-lg-2 side-nav d-none d-lg-block">
+    <div class="profile-snippet">
+      <div class="ipo-logo ipo-logo-sm">
+        {% if current_user.avatar_url %}<img src="{{ url_for('static', filename=current_user.avatar_url) }}" alt="">
+        {% else %}{{ current_user.full_name[:2]|upper }}{% endif %}
+      </div>
+      <div>
+        <div class="name">{{ current_user.full_name }}</div>
+        <div class="role">{{ 'Admin' if current_user.is_admin else 'Investor' }}</div>
+      </div>
+    </div>
+    <a class="side-link active" href="{{ url_for('dashboard.index') }}"><i class="bi bi-bar-chart-line"></i> Overview</a>
+    <a class="side-link" href="{{ url_for('auth.profile') }}"><i class="bi bi-person"></i> Profile</a>
+    <a class="side-link" href="{{ url_for('ipo.list_ipos') }}"><i class="bi bi-search"></i> Browse IPOs</a>
+    <a class="side-link" href="{{ url_for('ipo.compare') }}"><i class="bi bi-columns-gap"></i> Compare</a>
+    <a class="side-link" href="{{ url_for('ipo.calendar') }}"><i class="bi bi-calendar3"></i> Calendar</a>
+    {% if current_user.is_admin %}<a class="side-link" href="{{ url_for('admin.dashboard') }}"><i class="bi bi-tools"></i> Admin Panel</a>{% endif %}
+  </div>
+  <div class="col-lg-10">
+    <section class="section-sm">
+      <div class="container-xl">
+        <span class="eyebrow">Hi {{ current_user.full_name.split(' ')[0] }}</span>
+        <h2 class="mt-1 mb-4">Your Dashboard</h2>
+
+        <!-- Portfolio widget -->
+        <div class="grid-auto-fit mb-4">
+          <div class="stat-card dash-stat">
+            <div class="stat-icon stat-icon-amber"><i class="bi bi-star-fill"></i></div>
+            <div class="stat-value" data-counter="{{ bookmarked_ipos|length }}">0</div>
+            <div class="stat-label">Saved IPOs</div>
+          </div>
+          <div class="stat-card dash-stat">
+            <div class="stat-icon stat-icon-emerald"><i class="bi bi-graph-up-arrow"></i></div>
+            <div class="stat-value">{{ avg_gain if avg_gain is not none else '—' }}{{ '%' if avg_gain is not none }}</div>
+            <div class="stat-label">Avg Gain on Watchlist</div>
+          </div>
+          <div class="stat-card dash-stat">
+            <div class="stat-icon stat-icon-blue"><i class="bi bi-wallet2"></i></div>
+            <div class="stat-value font-mono">₹{{ "{:,.0f}".format(total_min_investment) }}</div>
+            <div class="stat-label">Est. Capital Needed (Open/Upcoming)</div>
+          </div>
+          <div class="stat-card dash-stat">
+            <div class="stat-icon stat-icon-coral"><i class="bi bi-bell"></i></div>
+            <div class="stat-value" data-counter="{{ unread_notifications|length }}">0</div>
+            <div class="stat-label">New Notifications</div>
+          </div>
+        </div>
+
+        <!-- Portfolio stage breakdown -->
+        <div class="row g-3 mb-4">
+          <div class="col-6 col-md-3">
+            <div class="mini-metric"><span class="mini-value">{{ portfolio.upcoming }}</span><span class="mini-label">Upcoming</span></div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="mini-metric"><span class="mini-value">{{ portfolio.open }}</span><span class="mini-label">Open</span></div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="mini-metric"><span class="mini-value">{{ portfolio.closed }}</span><span class="mini-label">Closed</span></div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="mini-metric"><span class="mini-value">{{ portfolio.listed }}</span><span class="mini-label">Listed</span></div>
+          </div>
+        </div>
+
+        <!-- Charts row: Sector Allocation + Subscription Analytics -->
+        <div class="row g-4 mb-4">
+          <div class="col-lg-6">
+            <div class="panel panel-pad h-100">
+              <h6 class="mb-3"><i class="bi bi-pie-chart"></i> Sector Allocation</h6>
+              {% if sector_allocation.labels %}
+                <canvas id="sectorAllocationChart" height="200"></canvas>
+              {% else %}
+                <div class="empty-state"><div class="empty-icon"><i class="bi bi-pie-chart"></i></div><p class="text-muted small mb-0">Bookmark IPOs to see your sector mix.</p></div>
+              {% endif %}
+            </div>
+          </div>
+          <div class="col-lg-6">
+            <div class="panel panel-pad h-100">
+              <h6 class="mb-3"><i class="bi bi-bar-chart"></i> Subscription Analytics</h6>
+              {% if subscription_analytics.labels %}
+                <canvas id="subAnalyticsChart" height="200"></canvas>
+              {% else %}
+                <div class="empty-state"><div class="empty-icon"><i class="bi bi-bar-chart"></i></div><p class="text-muted small mb-0">No subscription data for your watchlist yet.</p></div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+
+        <!-- IPO Calendar + Notifications row -->
+        <div class="row g-4 mb-4">
+          <div class="col-lg-6">
+            <div class="panel panel-pad h-100">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <h6 class="mb-0"><i class="bi bi-calendar3"></i> Upcoming Dates</h6>
+                <a href="{{ url_for('ipo.calendar') }}" class="small">Full calendar →</a>
+              </div>
+              {% if calendar_events %}
+                {% for label, ipo, event_date in calendar_events %}
+                  <a href="{{ url_for('ipo.detail', slug=ipo.slug) }}" class="d-flex justify-content-between align-items-center py-2 border-bottom text-decoration-none">
+                    <span class="small">{{ ipo.company_name }} <span class="text-muted">· {{ label }}</span></span>
+                    <span class="font-mono small fw-semibold">{{ event_date.strftime('%d %b') }}</span>
+                  </a>
+                {% endfor %}
+              {% else %}
+                <div class="empty-state"><div class="empty-icon"><i class="bi bi-calendar-x"></i></div><p class="text-muted small mb-0">No upcoming dates for your watchlist.</p></div>
+              {% endif %}
+            </div>
+          </div>
+          <div class="col-lg-6">
+            <div class="panel panel-pad h-100">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <h6 class="mb-0"><i class="bi bi-bell"></i> Notifications</h6>
+                {% if unread_notifications %}
+                  <form method="post" action="{{ url_for('dashboard.mark_all_notifications_read') }}">
+                    <button type="submit" class="btn btn-outline-line btn-sm">Mark all read</button>
+                  </form>
+                {% endif %}
+              </div>
+              {% if unread_notifications %}
+                {% for n in unread_notifications %}
+                  <div class="notif-item {{ 'is-read' if n.is_read }}">
+                    <div class="d-flex justify-content-between align-items-start gap-2">
+                      <div>
+                        <div class="fw-semibold small">{{ n.title }}</div>
+                        <div class="text-muted small">{{ n.message }}</div>
+                      </div>
+                      <form method="post" action="{{ url_for('dashboard.mark_notification_read', notification_id=n.id) }}">
+                        <button type="submit" class="btn-icon btn-sm" title="Mark read"><i class="bi bi-check2"></i></button>
+                      </form>
+                    </div>
+                  </div>
+                {% endfor %}
+              {% else %}
+                <div class="empty-state"><div class="empty-icon"><i class="bi bi-bell-slash"></i></div><p class="text-muted small mb-0">You're all caught up.</p></div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+
+        <div class="section-head">
+          <h5 class="mb-0">Saved IPOs</h5>
+          <a href="{{ url_for('ipo.list_ipos') }}" class="btn btn-outline-line btn-sm">Browse more</a>
+        </div>
+        {% if bookmarked_ipos %}
+          <div class="watchlist-grid mb-5">
+            {% for ipo in bookmarked_ipos %}
+              {% include "partials/ipo_card.html" %}
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="panel mb-5">
+            <div class="empty-state">
+              <div class="empty-icon"><i class="bi bi-bookmark-heart"></i></div>
+              <h6>No saved IPOs yet</h6>
+              <p class="text-muted small mb-3">Bookmark IPOs you're tracking and they'll show up here.</p>
+              <a href="{{ url_for('ipo.list_ipos') }}" class="btn btn-outline-line btn-sm">Browse IPOs</a>
+            </div>
+          </div>
+        {% endif %}
+
+        <h5 class="mb-3">Recently Viewed</h5>
+        <div class="panel">
+          <table class="table table-ipo mb-0">
+            <tbody>
+              {% for log in recent_activity %}
+                <tr class="activity-row">
+                  <td class="ps-4">{{ log.ipo.company_name if log.ipo else 'Unknown IPO' }}</td>
+                  <td class="activity-time">{{ log.created_at.strftime('%d %b %Y, %H:%M') }}</td>
+                  <td class="pe-4 text-end">
+                    {% if log.ipo %}<a href="{{ url_for('ipo.detail', slug=log.ipo.slug) }}" class="btn btn-outline-line btn-sm">View</a>{% endif %}
+                  </td>
+                </tr>
+              {% else %}
+                <tr><td colspan="3" class="text-center text-muted py-4">No activity yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{% if sector_allocation.labels or subscription_analytics.labels %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+const palette = ['#D9A441','#1FAE7F','#3D7BD9','#E5484D','#E8A93B','#8B96A8','#26c495','#B7842A'];
+
+{% if sector_allocation.labels %}
+new Chart(document.getElementById('sectorAllocationChart'), {
+  type: 'doughnut',
+  data: {
+    labels: {{ sector_allocation.labels|tojson }},
+    datasets: [{ data: {{ sector_allocation.data|tojson }}, backgroundColor: palette, borderWidth: 0 }]
+  },
+  options: { responsive: true, plugins: { legend: { position: 'bottom', labels: { boxWidth: 10 } } } }
+});
+{% endif %}
+
+{% if subscription_analytics.labels %}
+new Chart(document.getElementById('subAnalyticsChart'), {
+  type: 'bar',
+  data: {
+    labels: {{ subscription_analytics.labels|tojson }},
+    datasets: [{ label: 'Overall Subscription (x)', data: {{ subscription_analytics.data|tojson }}, backgroundColor: '#D9A441' }]
+  },
+  options: { responsive: true, plugins: { legend: { display: false } } }
+});
+{% endif %}
+</script>
+{% endif %}
+{% endblock %}

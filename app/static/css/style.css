@@ -1,0 +1,323 @@
+/* =========================================================================
+   style.css — IPO Ledger Design System (core)
+   Palette: deep ledger-navy surfaces, warm bullion-gold accent, emerald/coral
+   for gains & losses. Display face: Space Grotesk. Body: Inter. Data: JetBrains Mono.
+
+   File map:
+     style.css        -> tokens, base elements, navbar, hero, footer, core layout
+     components.css    -> reusable UI components (cards, badges, buttons, modals, toasts...)
+     responsive.css     -> shared breakpoints / responsive overrides
+     animations.css       -> keyframes, transitions, page/reveal animations
+     auth.css / dashboard.css / admin.css -> page-family specific styling
+   ========================================================================= */
+
+:root{
+  /* Core palette */
+  --ink-950:#0B121F;
+  --ink-900:#0F1826;
+  --ink-800:#141F30;
+  --ink-700:#1C2A40;
+  --ink-600:#2A3B55;
+  --line:#26344A;
+
+  --paper:#F6F7FA;
+  --paper-dim:#ECEFF4;
+  --card:#FFFFFF;
+
+  --gold:#D9A441;
+  --gold-soft:#F0CE86;
+  --gold-deep:#B7842A;
+
+  --emerald:#1FAE7F;
+  --emerald-soft:#E4F7EF;
+  --coral:#E5484D;
+  --coral-soft:#FCE8E8;
+  --amber:#E8A93B;
+  --amber-soft:#FCF1DC;
+  --blue:#3D7BD9;
+
+  --text-900:#0F1826;
+  --text-700:#3C4A61;
+  --text-500:#6C7A90;
+  --text-on-dark:#E7ECF3;
+  --text-on-dark-dim:#93A1B8;
+
+  --radius-sm:10px;
+  --radius-md:16px;
+  --radius-lg:24px;
+  --shadow-soft:0 8px 30px rgba(15,24,38,.08);
+  --shadow-card:0 2px 8px rgba(15,24,38,.06), 0 1px 2px rgba(15,24,38,.04);
+  --shadow-lift:0 20px 40px rgba(15,24,38,.14);
+
+  --font-display:'Space Grotesk', system-ui, sans-serif;
+  --font-body:'Inter', system-ui, sans-serif;
+  --font-mono:'JetBrains Mono', 'Courier New', monospace;
+}
+
+[data-theme="dark"]{
+  --paper:#0B121F;
+  --paper-dim:#0F1826;
+  --card:#141F30;
+  --line:#233149;
+  --text-900:#EDF1F7;
+  --text-700:#C4CEDD;
+  --text-500:#8B96A8;
+  --emerald-soft:rgba(31,174,127,.14);
+  --coral-soft:rgba(229,72,77,.14);
+  --amber-soft:rgba(232,169,59,.14);
+}
+
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  font-family:var(--font-body);
+  background:var(--paper);
+  color:var(--text-900);
+  transition:background .25s ease, color .25s ease;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,h4,.display{font-family:var(--font-display);letter-spacing:-0.01em;}
+.font-mono{font-family:var(--font-mono);}
+a{text-decoration:none;color:inherit;}
+
+/* ---------- Layout helpers ---------- */
+.container-xl{max-width:1280px;margin:0 auto;padding:0 1.25rem;}
+.section{padding:4.5rem 0;}
+.section-sm{padding:2.5rem 0;}
+.eyebrow{
+  font-family:var(--font-mono);
+  font-size:.72rem;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--gold-deep);
+  font-weight:600;
+}
+[data-theme="dark"] .eyebrow{color:var(--gold-soft);}
+
+/* ---------- Navbar ---------- */
+.navbar-ipo{
+  background:var(--card);
+  border-bottom:1px solid var(--line);
+  position:sticky;top:0;z-index:1000;
+  backdrop-filter:saturate(180%) blur(10px);
+}
+.navbar-ipo .navbar-brand{
+  font-family:var(--font-display);font-weight:700;font-size:1.35rem;
+  color:var(--text-900) !important; display:flex; align-items:center; gap:.5rem;
+}
+.navbar-ipo .navbar-brand .brand-mark{
+  width:34px;height:34px;border-radius:9px;
+  background:linear-gradient(135deg,var(--gold),var(--gold-deep));
+  display:flex;align-items:center;justify-content:center;
+  color:#1a1200;font-weight:800;font-size:1rem;
+}
+.navbar-ipo .nav-link{
+  color:var(--text-700) !important;font-weight:500;font-size:.94rem;
+  padding:.5rem .9rem !important;border-radius:8px;
+  display:flex;align-items:center;gap:.4rem;
+}
+.navbar-ipo .nav-link:hover, .navbar-ipo .nav-link.active{
+  color:var(--text-900) !important;background:var(--paper-dim);
+}
+.theme-toggle{
+  width:38px;height:38px;border-radius:10px;border:1px solid var(--line);
+  background:var(--paper-dim);display:flex;align-items:center;justify-content:center;cursor:pointer;
+}
+
+/* ---------- Ticker tape (signature element; animation in animations.css) ---------- */
+.ticker-wrap{
+  background:var(--ink-950);
+  border-bottom:1px solid var(--ink-700);
+  overflow:hidden;white-space:nowrap;position:relative;
+}
+.ticker-track{display:inline-flex;gap:2.5rem;padding:.55rem 0;}
+.ticker-item{
+  font-family:var(--font-mono);font-size:.82rem;color:var(--text-on-dark-dim);
+  display:inline-flex;align-items:center;gap:.4rem;
+}
+.ticker-item .co{color:var(--text-on-dark);font-weight:600;}
+.ticker-up{color:var(--emerald);}
+.ticker-down{color:var(--coral);}
+
+/* ---------- Hero ---------- */
+.hero{
+  background:
+    radial-gradient(ellipse 800px 400px at 15% -10%, rgba(217,164,65,.16), transparent 60%),
+    linear-gradient(180deg, var(--ink-950) 0%, var(--ink-900) 100%);
+  color:var(--text-on-dark);
+  padding:5rem 0 4rem;
+  position:relative;
+}
+.hero h1{
+  font-size:clamp(2.1rem, 4.2vw, 3.4rem);
+  font-weight:700;line-height:1.08;color:#fff;
+}
+.hero .lead{color:var(--text-on-dark-dim);font-size:1.1rem;max-width:560px;}
+.hero-search{
+  background:var(--card);border-radius:var(--radius-md);
+  padding:.5rem;box-shadow:var(--shadow-lift);
+  border:1px solid var(--line);
+}
+.hero-search input{border:none;background:transparent;padding:.75rem 1rem;color:var(--text-900);width:100%;font-size:.98rem;}
+.hero-search input:focus{outline:none;}
+.hero-search .btn-gold{white-space:nowrap;}
+
+/* ---------- Stat cards ---------- */
+.stat-card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius-md);
+  padding:1.4rem 1.5rem;box-shadow:var(--shadow-card);
+  transition:transform .2s ease, box-shadow .2s ease;
+}
+.stat-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-soft);}
+.stat-card .stat-value{font-family:var(--font-mono);font-size:1.9rem;font-weight:700;color:var(--text-900);}
+.stat-card .stat-label{color:var(--text-500);font-size:.82rem;text-transform:uppercase;letter-spacing:.06em;}
+.stat-card .stat-icon{
+  width:42px;height:42px;border-radius:11px;display:flex;align-items:center;justify-content:center;
+  font-size:1.2rem;margin-bottom:.75rem;
+}
+
+/* ---------- Buttons (core) ---------- */
+.btn-gold{
+  background:linear-gradient(135deg,var(--gold),var(--gold-deep));
+  color:#211603;font-weight:600;border:none;border-radius:10px;
+  padding:.62rem 1.35rem;transition:filter .15s ease, transform .15s ease;
+}
+.btn-gold:hover{filter:brightness(1.08);transform:translateY(-1px);color:#211603;}
+.btn-outline-line{
+  border:1px solid var(--line);color:var(--text-900);background:transparent;border-radius:10px;
+  padding:.6rem 1.3rem;font-weight:500;
+}
+.btn-outline-line:hover{background:var(--paper-dim);color:var(--text-900);}
+.btn-ghost-dark{color:var(--text-on-dark);border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:.6rem 1.3rem;}
+.btn-ghost-dark:hover{background:rgba(255,255,255,.08);color:#fff;}
+
+/* ---------- Section headers ---------- */
+.section-head{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:1.75rem;flex-wrap:wrap;gap:1rem;}
+.section-head h2{font-size:1.7rem;font-weight:700;margin:.2rem 0 0;}
+
+/* ---------- IPO Card ---------- */
+.ipo-card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius-md);
+  overflow:hidden;height:100%;display:flex;flex-direction:column;box-shadow:var(--shadow-card);
+}
+.ipo-card .ipo-card-top{padding:1.25rem 1.25rem 0;display:flex;align-items:center;gap:.85rem;}
+.ipo-logo{
+  width:46px;height:46px;border-radius:11px;background:var(--paper-dim);
+  display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--gold-deep);
+  font-family:var(--font-display);overflow:hidden;flex-shrink:0;border:1px solid var(--line);
+}
+.ipo-logo img{width:100%;height:100%;object-fit:cover;}
+.ipo-card .ipo-name{font-weight:600;font-size:1.02rem;color:var(--text-900);margin:0;}
+.ipo-card .ipo-sector{font-size:.78rem;color:var(--text-500);}
+.ipo-card-body{padding:1rem 1.25rem;flex:1;display:flex;flex-direction:column;gap:.65rem;}
+.ipo-meta-row{display:flex;justify-content:space-between;font-size:.83rem;color:var(--text-500);}
+.ipo-meta-row .v{color:var(--text-900);font-weight:600;font-family:var(--font-mono);}
+.ipo-card-foot{padding:1rem 1.25rem;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;}
+
+/* ---------- Badges (status) ---------- */
+.badge-status{font-size:.72rem;font-weight:600;padding:.32rem .65rem;border-radius:99px;letter-spacing:.02em;}
+.badge-upcoming{background:var(--amber-soft);color:var(--amber);}
+.badge-open{background:var(--emerald-soft);color:var(--emerald);}
+.badge-closed{background:var(--text-500);color:#fff;opacity:.85;}
+.badge-listed{background:rgba(61,123,217,.12);color:var(--blue);}
+.gain-pos{color:var(--emerald);font-weight:700;font-family:var(--font-mono);}
+.gain-neg{color:var(--coral);font-weight:700;font-family:var(--font-mono);}
+
+/* ---------- Progress bars (subscription) ---------- */
+.sub-bar{height:8px;border-radius:99px;background:var(--paper-dim);overflow:hidden;}
+.sub-bar > span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--gold),var(--emerald));}
+
+/* ---------- Cards / Panels ---------- */
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-md);box-shadow:var(--shadow-card);}
+.panel-pad{padding:1.75rem;}
+
+/* ---------- Timeline ---------- */
+.timeline{list-style:none;padding:0;margin:0;position:relative;}
+.timeline li{position:relative;padding:0 0 1.5rem 2.1rem;border-left:2px solid var(--line);}
+.timeline li:last-child{border-color:transparent;}
+.timeline li::before{
+  content:'';position:absolute;left:-7px;top:2px;width:12px;height:12px;border-radius:50%;
+  background:var(--gold);border:2px solid var(--card);
+}
+.timeline .t-label{font-size:.76rem;color:var(--text-500);text-transform:uppercase;letter-spacing:.05em;}
+.timeline .t-date{font-weight:700;font-family:var(--font-mono);}
+
+/* ---------- Forms (core) ---------- */
+.form-control, .form-select{
+  border-radius:10px;border:1px solid var(--line);padding:.65rem .9rem;background:var(--paper);
+  color:var(--text-900);transition:border-color .15s ease, box-shadow .15s ease, background .15s ease;
+}
+.form-control:focus, .form-select:focus{
+  border-color:var(--gold);box-shadow:0 0 0 3px rgba(217,164,65,.18);background:var(--card);color:var(--text-900);
+}
+label{font-weight:500;font-size:.88rem;color:var(--text-700);}
+
+/* ---------- Footer ---------- */
+.footer-ipo{background:var(--ink-950);color:var(--text-on-dark-dim);padding:3.5rem 0 2rem;}
+.footer-ipo h6{color:#fff;font-weight:700;margin-bottom:1rem;font-family:var(--font-display);}
+.footer-ipo a{color:var(--text-on-dark-dim);transition:color .15s ease;}
+.footer-ipo a:hover{color:var(--gold-soft);}
+.footer-bottom{border-top:1px solid var(--ink-700);margin-top:2.5rem;padding-top:1.5rem;font-size:.85rem;}
+.footer-social{
+  width:36px;height:36px;border-radius:10px;border:1px solid rgba(255,255,255,.14);
+  display:inline-flex;align-items:center;justify-content:center;color:var(--text-on-dark-dim);
+}
+.footer-social:hover{background:rgba(255,255,255,.08);color:#fff;}
+
+/* ---------- Sidebar primitive (shared shell; page accents in dashboard.css/admin.css) ---------- */
+.side-nav{background:var(--card);border-right:1px solid var(--line);min-height:calc(100vh - 64px);padding:1.5rem 1rem;}
+.side-nav .side-link{
+  display:flex;align-items:center;gap:.65rem;padding:.65rem .9rem;border-radius:10px;
+  color:var(--text-700);font-weight:500;font-size:.92rem;margin-bottom:.2rem;
+}
+.side-nav .side-link:hover{background:var(--paper-dim);color:var(--text-900);}
+.side-nav .side-link.active{background:var(--paper-dim);color:var(--gold-deep);font-weight:700;}
+
+/* ---------- Table ---------- */
+.table-ipo thead th{
+  font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--text-500);
+  border-bottom:1px solid var(--line);font-weight:600;
+}
+.table-ipo td{vertical-align:middle;font-size:.9rem;border-bottom:1px solid var(--line);}
+.table-responsive-card{border-radius:var(--radius-md);overflow:hidden;border:1px solid var(--line);}
+
+/* ---------- Chips / scrollbar ---------- */
+.chip{
+  display:inline-flex;align-items:center;padding:.3rem .7rem;border-radius:99px;font-size:.78rem;
+  background:var(--paper-dim);color:var(--text-700);border:1px solid var(--line);
+}
+::-webkit-scrollbar{width:10px;height:10px;}
+::-webkit-scrollbar-thumb{background:var(--line);border-radius:99px;}
+
+/* ---------- Utility classes (avoid one-off inline styles) ---------- */
+.stat-icon-emerald{background:var(--emerald-soft);}
+.stat-icon-amber{background:var(--amber-soft);}
+.stat-icon-coral{background:var(--coral-soft);}
+.stat-icon-blue{background:rgba(61,123,217,.14);}
+.stat-icon-blue-soft{background:rgba(61,123,217,.16);}
+
+.section-alt{background:var(--paper-dim);}
+
+.hero-stat-card{background:var(--ink-800);border-color:var(--ink-600);}
+.hero-stat-card .stat-value{color:#fff;}
+.hero-stat-card .stat-label{color:var(--text-on-dark-dim);}
+
+.detail-hero{background:linear-gradient(180deg,var(--ink-950),var(--ink-900));color:var(--text-on-dark);}
+.detail-hero h2{color:#fff;}
+.detail-hero .sector-line{color:var(--text-on-dark-dim);}
+
+.ipo-logo-lg{width:64px;height:64px;font-size:1.3rem;}
+.ipo-logo-sm{width:36px;height:36px;font-size:.8rem;}
+.brand-mark-sm{width:28px;height:28px;font-size:.8rem;}
+
+.text-emerald{color:var(--emerald);}
+.text-coral{color:var(--coral);}
+
+.meta-value-text{font-family:inherit;font-weight:500;}
+
+.sticky-panel{position:sticky;top:90px;}
+
+.container-narrow-sm{max-width:640px;}
+.container-narrow-md{max-width:760px;}
+.container-narrow-lg{max-width:900px;}
+.text-preline{white-space:pre-line;}

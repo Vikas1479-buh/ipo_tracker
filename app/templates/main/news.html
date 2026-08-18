@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}IPO News — IPO Ledger{% endblock %}
+{% block content %}
+<section class="section-sm">
+  <div class="container-xl">
+    <span class="eyebrow">Stay Informed</span>
+    <h2 class="mt-1 mb-4">IPO News & Updates</h2>
+
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <form method="get" class="panel panel-pad mb-4">
+          <div class="row g-3">
+            <div class="col-md-7">
+              <label class="form-label">Search news</label>
+              <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Search headlines…">
+            </div>
+            <div class="col-md-5">
+              <label class="form-label">Category</label>
+              <select name="category" class="form-select" onchange="this.form.submit()">
+                <option value="">All Categories</option>
+                {% for c in categories %}
+                  <option value="{{ c }}" {% if active_category==c %}selected{% endif %}>{{ c }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+          <div class="d-flex gap-2 mt-3">
+            <button type="submit" class="btn btn-gold btn-sm">Search</button>
+            <a href="{{ url_for('main.news') }}" class="btn btn-outline-line btn-sm">Reset</a>
+          </div>
+        </form>
+
+        {% if articles %}
+          <div class="panel">
+            {% for article in articles %}
+              <div class="d-flex justify-content-between align-items-start gap-3 py-3 px-4 {{ 'border-bottom' if not loop.last }}">
+                <div>
+                  <div class="d-flex align-items-center gap-2 mb-1">
+                    <span class="badge-pill badge-info">{{ article.category }}</span>
+                    {% if article.is_trending %}<span class="badge-pill badge-warn"><i class="bi bi-fire"></i> Trending</span>{% endif %}
+                    <span class="text-muted small">{{ article.published_at.strftime('%d %b %Y') }}</span>
+                  </div>
+                  <a href="{{ url_for('main.news_detail', slug=article.slug) }}" class="fw-semibold text-decoration-none">{{ article.title }}</a>
+                  <p class="text-muted small mb-0 mt-1">{{ article.summary }}</p>
+                </div>
+                <a href="{{ url_for('main.news_detail', slug=article.slug) }}" class="btn btn-outline-line btn-sm flex-shrink-0">Read</a>
+              </div>
+            {% endfor %}
+          </div>
+
+          {% if pagination.pages > 1 %}
+            <nav class="mt-4">
+              <ul class="pagination justify-content-center">
+                {% set args_no_page = request.args.to_dict(flat=True) %}
+                {% set _ = args_no_page.pop('page', None) %}
+                {% for p in range(1, pagination.pages + 1) %}
+                  <li class="page-item {{ 'active' if p == pagination.page }}">
+                    <a class="page-link" href="{{ url_for('main.news', page=p, **args_no_page) }}">{{ p }}</a>
+                  </li>
+                {% endfor %}
+              </ul>
+            </nav>
+          {% endif %}
+        {% else %}
+          <div class="panel">
+            <div class="empty-state">
+              <div class="empty-icon"><i class="bi bi-newspaper"></i></div>
+              <h6>No news found</h6>
+              <p class="text-muted small mb-0">Try a different search term or category.</p>
+            </div>
+          </div>
+        {% endif %}
+      </div>
+
+      <div class="col-lg-4">
+        <div class="panel panel-pad sticky-panel">
+          <h6 class="mb-3"><i class="bi bi-fire text-coral"></i> Trending</h6>
+          {% if trending %}
+            {% for article in trending %}
+              <a href="{{ url_for('main.news_detail', slug=article.slug) }}" class="d-block py-2 border-bottom text-decoration-none">
+                <div class="small fw-semibold">{{ article.title }}</div>
+                <div class="text-muted small">{{ article.published_at.strftime('%d %b') }}</div>
+              </a>
+            {% endfor %}
+          {% else %}
+            <p class="text-muted small mb-0">No trending stories right now.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

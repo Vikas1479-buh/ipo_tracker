@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Manage Categories — Admin{% endblock %}
+{% block content %}
+<div class="row g-0">
+  <div class="col-lg-2 side-nav d-none d-lg-block">
+    <a class="side-link" href="{{ url_for('admin.dashboard') }}"><i class="bi bi-bar-chart-line"></i> Overview</a>
+    <a class="side-link" href="{{ url_for('admin.manage_ipos') }}"><i class="bi bi-file-earmark-text"></i> Manage IPOs</a>
+    <a class="side-link" href="{{ url_for('admin.manage_news') }}"><i class="bi bi-newspaper"></i> Manage News</a>
+    <a class="side-link active" href="{{ url_for('admin.manage_categories') }}"><i class="bi bi-tags"></i> Categories</a>
+    <a class="side-link" href="{{ url_for('admin.manage_users') }}"><i class="bi bi-people"></i> Manage Users</a>
+    <a class="side-link" href="{{ url_for('admin.audit_logs') }}"><i class="bi bi-clock-history"></i> Audit Logs</a>
+    <a class="side-link" href="{{ url_for('admin.export_hub') }}"><i class="bi bi-download"></i> Export Data</a>
+    <a class="side-link" href="{{ url_for('main.home') }}"><i class="bi bi-house"></i> View Site</a>
+  </div>
+  <div class="col-lg-10">
+    <section class="section-sm">
+      <div class="container-xl container-narrow-lg">
+        <h2 class="mb-4">Manage Categories</h2>
+
+        <div class="panel panel-pad mb-4">
+          <h6 class="mb-3">Add Category</h6>
+          <form method="post" action="{{ url_for('admin.add_category') }}" class="row g-2 align-items-end">
+            <div class="col-md-6">
+              <label class="form-label small">Name</label>
+              <input type="text" name="name" class="form-control" placeholder="e.g. Market Update" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small">Type</label>
+              <select name="category_type" class="form-select">
+                <option value="news">News</option>
+                <option value="ipo_sector">IPO Sector</option>
+              </select>
+            </div>
+            <div class="col-md-2"><button type="submit" class="btn btn-gold w-100">Add</button></div>
+          </form>
+        </div>
+
+        <div class="panel">
+          <table class="table table-ipo mb-0">
+            <thead><tr><th class="ps-4">Name</th><th>Type</th><th class="pe-4"></th></tr></thead>
+            <tbody>
+              {% for c in categories %}
+                <tr>
+                  <td class="ps-4 fw-semibold">{{ c.name }}</td>
+                  <td><span class="badge-pill badge-neutral">{{ c.category_type }}</span></td>
+                  <td class="pe-4 text-end">
+                    <form method="post" action="{{ url_for('admin.delete_category', category_id=c.id) }}" onsubmit="return confirm('Delete category {{ c.name }}?');">
+                      <button type="submit" class="btn btn-danger-line btn-sm">Delete</button>
+                    </form>
+                  </td>
+                </tr>
+              {% else %}
+                <tr><td colspan="3" class="text-center text-muted py-4">
+                  No custom categories yet — the news form falls back to its built-in defaults until you add some here.
+                </td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}

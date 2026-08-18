@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Manage News — Admin{% endblock %}
+{% block content %}
+<div class="row g-0">
+  <div class="col-lg-2 side-nav d-none d-lg-block">
+    <a class="side-link" href="{{ url_for('admin.dashboard') }}"><i class="bi bi-bar-chart-line"></i> Overview</a>
+    <a class="side-link" href="{{ url_for('admin.manage_ipos') }}"><i class="bi bi-file-earmark-text"></i> Manage IPOs</a>
+    <a class="side-link active" href="{{ url_for('admin.manage_news') }}"><i class="bi bi-newspaper"></i> Manage News</a>
+    <a class="side-link" href="{{ url_for('admin.manage_categories') }}"><i class="bi bi-tags"></i> Categories</a>
+    <a class="side-link" href="{{ url_for('admin.audit_logs') }}"><i class="bi bi-clock-history"></i> Audit Logs</a>
+    <a class="side-link" href="{{ url_for('admin.export_hub') }}"><i class="bi bi-download"></i> Export Data</a>
+    <a class="side-link" href="{{ url_for('admin.manage_users') }}"><i class="bi bi-people"></i> Manage Users</a>
+    <a class="side-link" href="{{ url_for('main.home') }}"><i class="bi bi-house"></i> View Site</a>
+  </div>
+  <div class="col-lg-10">
+    <section class="section-sm">
+      <div class="container-xl">
+        <div class="section-head">
+          <h2 class="mb-0">Manage News</h2>
+          <a href="{{ url_for('admin.add_news') }}" class="btn btn-gold btn-sm"><i class="bi bi-plus-circle"></i> New Article</a>
+        </div>
+
+        <div class="panel">
+          <table class="table table-ipo mb-0">
+            <thead><tr><th class="ps-4">Title</th><th>Category</th><th>Trending</th><th>Published</th><th class="pe-4"></th></tr></thead>
+            <tbody>
+              {% for article in articles %}
+                <tr>
+                  <td class="ps-4 fw-semibold">{{ article.title }}</td>
+                  <td><span class="badge-pill badge-info">{{ article.category }}</span></td>
+                  <td>{% if article.is_trending %}<span class="badge-pill badge-warn"><i class="bi bi-fire"></i></span>{% else %}—{% endif %}</td>
+                  <td class="font-mono small">{{ article.published_at.strftime('%d %b %Y') }}</td>
+                  <td class="pe-4 text-end row-actions">
+                    <a href="{{ url_for('admin.edit_news', article_id=article.id) }}" class="btn btn-outline-line btn-sm">Edit</a>
+                    <form method="post" action="{{ url_for('admin.delete_news', article_id=article.id) }}" onsubmit="return confirm('Delete this article?');">
+                      <button type="submit" class="btn btn-danger-line btn-sm">Delete</button>
+                    </form>
+                  </td>
+                </tr>
+              {% else %}
+                <tr><td colspan="5" class="text-center text-muted py-4">No articles yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        {% if pagination.pages > 1 %}
+          <nav class="mt-4">
+            <ul class="pagination justify-content-center">
+              {% for p in range(1, pagination.pages + 1) %}
+                <li class="page-item {{ 'active' if p == pagination.page }}"><a class="page-link" href="{{ url_for('admin.manage_news', page=p) }}">{{ p }}</a></li>
+              {% endfor %}
+            </ul>
+          </nav>
+        {% endif %}
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}

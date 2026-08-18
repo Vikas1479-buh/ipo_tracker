@@ -1,0 +1,252 @@
+{% extends "base.html" %}
+{% block title %}{{ ipo.company_name }} IPO — Details, GMP & Subscription{% endblock %}
+{% block content %}
+
+<section class="section-sm detail-hero">
+  <div class="container-xl">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-8 d-flex align-items-center gap-3">
+        <div class="ipo-logo ipo-logo-lg">
+          {% if ipo.logo_url %}<img src="{{ url_for('static', filename=ipo.logo_url) }}" alt="{{ ipo.company_name }}">
+          {% else %}{{ ipo.company_name[:2]|upper }}{% endif %}
+        </div>
+        <div>
+          <div class="d-flex align-items-center gap-2 mb-1">
+            <span class="badge-status badge-{{ ipo.computed_status }}">{{ ipo.computed_status|capitalize }}</span>
+            <span class="chip">{{ ipo.ipo_type or 'Mainboard' }}</span>
+            <span class="chip">{{ ipo.exchange or 'NSE' }}</span>
+          </div>
+          <h2 class="mb-0">{{ ipo.company_name }}</h2>
+          <p class="mb-0 sector-line">{{ ipo.sector }}</p>
+        </div>
+      </div>
+      <div class="col-lg-4 d-flex gap-2 justify-content-lg-end">
+        <form method="post" action="{{ url_for('ipo.toggle_bookmark', slug=ipo.slug) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-ghost-dark btn-sm bookmark-btn">
+            <i class="bi {{ 'bi-star-fill' if is_bookmarked else 'bi-star' }}"></i> {{ 'Bookmarked' if is_bookmarked else 'Bookmark' }}
+          </button>
+        </form>
+        <button class="btn btn-ghost-dark btn-sm" onclick="navigator.share ? navigator.share({title: document.title, url: location.href}) : alert('Copy this link: ' + location.href)">Share</button>
+        <button class="btn btn-gold btn-sm" disabled title="Demo only — apply via your broker/UPI app">Apply (Demo)</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section-sm">
+  <div class="container-xl">
+    <div class="row g-4">
+
+      <div class="col-lg-8">
+        <!-- Overview -->
+        <div class="panel panel-pad mb-4">
+          <h5 class="mb-3">Company Overview</h5>
+          <p class="text-muted">{{ ipo.description or 'No description provided yet.' }}</p>
+        </div>
+
+        <!-- Timeline -->
+        <div class="panel panel-pad mb-4">
+          <h5 class="mb-3">Timeline</h5>
+          <ul class="timeline mb-0">
+            <li><span class="t-label">Issue Opens</span><br><span class="t-date">{{ ipo.issue_open_date.strftime('%d %b %Y') if ipo.issue_open_date else 'TBA' }}</span></li>
+            <li><span class="t-label">Issue Closes</span><br><span class="t-date">{{ ipo.issue_close_date.strftime('%d %b %Y') if ipo.issue_close_date else 'TBA' }}</span></li>
+            <li><span class="t-label">Listing Date</span><br><span class="t-date">{{ ipo.listing_date.strftime('%d %b %Y') if ipo.listing_date else 'TBA' }}</span></li>
+          </ul>
+        </div>
+
+        <!-- Subscription -->
+        <div class="panel panel-pad mb-4">
+          <h5 class="mb-3">Subscription Status</h5>
+          {% if subscriptions %}
+            {% set latest = subscriptions[-1] %}
+            {% for label, val in [('Retail', latest.retail_times), ('QIB', latest.qib_times), ('NII', latest.nii_times), ('Overall', latest.overall_times)] %}
+              <div class="mb-3">
+                <div class="d-flex justify-content-between small mb-1">
+                  <span>{{ label }}</span><span class="font-mono fw-bold">{{ val }}x</span>
+                </div>
+                <div class="sub-bar"><span style="width:{{ [((val|float) * 10), 100]|min }}%"></span></div>
+              </div>
+            {% endfor %}
+            <canvas id="subTrendChart" height="90" class="mt-3"></canvas>
+          {% else %}
+            <p class="text-muted mb-0">Subscription data has not been published yet.</p>
+          {% endif %}
+        </div>
+
+        <!-- Reservation -->
+        <div class="panel panel-pad mb-4">
+          <h5 class="mb-3">Reservation Quota</h5>
+          <div class="row text-center g-3">
+            <div class="col-4"><div class="stat-value">{{ ipo.retail_quota_pct or '—' }}%</div><div class="stat-label">Retail</div></div>
+            <div class="col-4"><div class="stat-value">{{ ipo.qib_quota_pct or '—' }}%</div><div class="stat-label">QIB</div></div>
+            <div class="col-4"><div class="stat-value">{{ ipo.nii_quota_pct or '—' }}%</div><div class="stat-label">NII</div></div>
+          </div>
+        </div>
+
+        <!-- Financial Statements -->
+        <div class="panel panel-pad mb-4">
+          <h5 class="mb-3">Financial Statements</h5>
+          {% if financials %}
+            <div class="table-responsive">
+              <table class="table financials-table mb-0">
+                <thead>
+                  <tr>
+                    <th>Metric</th>
+                    {% for f in financials %}<th>{{ f.fiscal_year }}</th>{% endfor %}
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td>Revenue</td>{% for f in financials %}<td>{{ f.revenue_cr|cr }}</td>{% endfor %}</tr>
+                  <tr><td>Profit</td>{% for f in financials %}<td>{{ f.profit_cr|cr }}</td>{% endfor %}</tr>
+                  <tr><td>Assets</td>{% for f in financials %}<td>{{ f.assets_cr|cr }}</td>{% endfor %}</tr>
+                  <tr><td>Net Worth</td>{% for f in financials %}<td>{{ f.net_worth_cr|cr }}</td>{% endfor %}</tr>
+                  <tr><td>Borrowings</td>{% for f in financials %}<td>{{ f.borrowings_cr|cr }}</td>{% endfor %}</tr>
+                  <tr><td>Cash Flow</td>{% for f in financials %}<td>{{ f.cash_flow_cr|cr }}</td>{% endfor %}</tr>
+                  <tr><td>EPS (₹)</td>{% for f in financials %}<td>{{ f.eps if f.eps is not none else '—' }}</td>{% endfor %}</tr>
+                  <tr><td>P/E Ratio</td>{% for f in financials %}<td>{{ f.pe_ratio if f.pe_ratio is not none else '—' }}</td>{% endfor %}</tr>
+                  <tr><td>ROE</td>{% for f in financials %}<td>{{ f.roe_pct if f.roe_pct is not none else '—' }}%</td>{% endfor %}</tr>
+                  <tr><td>ROCE</td>{% for f in financials %}<td>{{ f.roce_pct if f.roce_pct is not none else '—' }}%</td>{% endfor %}</tr>
+                  <tr><td>Dividend</td>{% for f in financials %}<td>{{ f.dividend_pct if f.dividend_pct is not none else '—' }}%</td>{% endfor %}</tr>
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <div class="empty-state">
+              <div class="empty-icon"><i class="bi bi-file-earmark-bar-graph"></i></div>
+              <h6>No financial statements published yet</h6>
+              <p class="text-muted small mb-0">Historical financials will appear here once available from the DRHP/prospectus.</p>
+            </div>
+          {% endif %}
+        </div>
+
+        <!-- Pros & Cons -->
+        <div class="row g-4 mb-4">
+          <div class="col-md-6">
+            <div class="panel panel-pad h-100">
+              <h6 class="mb-3 text-emerald">Strengths</h6>
+              <ul class="mb-0 ps-3">
+                {% for p in ipo.pros_list %}<li class="mb-2 small">{{ p }}</li>{% else %}<li class="small text-muted">Not specified.</li>{% endfor %}
+              </ul>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="panel panel-pad h-100">
+              <h6 class="mb-3 text-coral">Risks</h6>
+              <ul class="mb-0 ps-3">
+                {% for c in ipo.cons_list %}<li class="mb-2 small">{{ c }}</li>{% else %}<li class="small text-muted">Not specified.</li>{% endfor %}
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Objects of issue -->
+        <div class="panel panel-pad mb-4">
+          <h5 class="mb-3">Objects of the Issue</h5>
+          <ul class="mb-0 ps-3">
+            {% for o in ipo.objects_list %}<li class="mb-2 small">{{ o }}</li>{% else %}<li class="small text-muted">Not specified.</li>{% endfor %}
+          </ul>
+        </div>
+
+        <!-- Reviews -->
+        <div class="panel panel-pad">
+          <h5 class="mb-3">Community Reviews</h5>
+          {% if current_user.is_authenticated %}
+            <form method="post" action="{{ url_for('ipo.add_review', slug=ipo.slug) }}" class="mb-4">
+              {{ review_form.hidden_tag() }}
+              <div class="row g-2">
+                <div class="col-md-3">{{ review_form.rating(class="form-select") }}</div>
+                <div class="col-md-7">{{ review_form.comment(class="form-control", placeholder="Share your view…", rows=1) }}</div>
+                <div class="col-md-2">{{ review_form.submit(class="btn btn-gold w-100") }}</div>
+              </div>
+            </form>
+          {% endif %}
+          {% for r in reviews %}
+            <div class="d-flex gap-3 mb-3 pb-3 border-bottom">
+              <div class="ipo-logo ipo-logo-sm">{{ r.user.full_name[:2]|upper }}</div>
+              <div>
+                <div class="fw-semibold small">{{ r.user.full_name }} · {{ '★' * r.rating }}</div>
+                <div class="small text-muted">{{ r.comment }}</div>
+              </div>
+            </div>
+          {% else %}
+            <p class="text-muted small mb-0">No reviews yet — be the first to share your take.</p>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="panel panel-pad mb-4 sticky-panel">
+          <h6 class="mb-3">Key Details</h6>
+          <div class="ipo-meta-row py-2 border-bottom"><span>Price Band</span><span class="v">₹{{ ipo.price_band_low or '—' }} – ₹{{ ipo.price_band_high or '—' }}</span></div>
+          <div class="ipo-meta-row py-2 border-bottom"><span>Issue Price</span><span class="v">{{ ipo.issue_price|inr }}</span></div>
+          <div class="ipo-meta-row py-2 border-bottom"><span>Face Value</span><span class="v">{{ ipo.face_value|inr }}</span></div>
+          <div class="ipo-meta-row py-2 border-bottom"><span>Lot Size</span><span class="v">{{ ipo.lot_size or '—' }}</span></div>
+          <div class="ipo-meta-row py-2 border-bottom"><span>Min Investment</span><span class="v">{{ ipo.min_investment|inr }}</span></div>
+          <div class="ipo-meta-row py-2 border-bottom"><span>Issue Size</span><span class="v">{{ ipo.issue_size_cr|cr }}</span></div>
+          <div class="ipo-meta-row py-2 border-bottom"><span>Fresh Issue</span><span class="v">{{ ipo.fresh_issue_cr|cr }}</span></div>
+          <div class="ipo-meta-row py-2 border-bottom"><span>Offer For Sale</span><span class="v">{{ ipo.offer_for_sale_cr|cr }}</span></div>
+          <div class="ipo-meta-row py-2 border-bottom"><span>GMP</span><span class="v">{{ ipo.gmp|inr }}</span></div>
+          <div class="ipo-meta-row py-2 border-bottom"><span>Est. Listing Price</span><span class="v">{{ ipo.expected_listing_price|inr }}</span></div>
+          <div class="ipo-meta-row py-2 border-bottom"><span>Registrar</span><span class="v meta-value-text">{{ ipo.registrar or '—' }}</span></div>
+          <div class="ipo-meta-row py-2"><span>Lead Manager</span><span class="v meta-value-text">{{ ipo.lead_manager or '—' }}</span></div>
+
+          {% if ipo.prospectus_url %}
+            <a href="{{ url_for('static', filename=ipo.prospectus_url) }}" class="btn btn-outline-line w-100 mt-3" target="_blank">Download Prospectus ⬇</a>
+          {% endif %}
+        </div>
+
+        {% if similar %}
+          <div class="panel panel-pad mb-4">
+            <h6 class="mb-3">Similar IPOs in {{ ipo.sector }}</h6>
+            {% for s in similar %}
+              <a href="{{ url_for('ipo.detail', slug=s.slug) }}" class="d-flex justify-content-between align-items-center py-2 border-bottom text-decoration-none">
+                <span class="small">{{ s.company_name }}</span>
+                <span class="badge-status badge-{{ s.computed_status }}">{{ s.computed_status|capitalize }}</span>
+              </a>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        <div class="panel panel-pad">
+          <h6 class="mb-3"><i class="bi bi-newspaper"></i> News & Updates</h6>
+          <p class="small text-muted mb-0">
+            {% if ipo.computed_status == 'open' %}Bidding is currently open, closing {{ ipo.issue_close_date.strftime('%d %b') if ipo.issue_close_date }}.
+            {% elif ipo.computed_status == 'upcoming' %}Opens for bidding on {{ ipo.issue_open_date.strftime('%d %b %Y') if ipo.issue_open_date }}.
+            {% elif ipo.computed_status == 'listed' %}Listed on {{ ipo.listing_date.strftime('%d %b %Y') if ipo.listing_date }}{% if ipo.listing_gain_pct is not none %} with a {{ ipo.listing_gain_pct }}% listing gain{% endif %}.
+            {% else %}Bidding has closed; listing is pending.{% endif %}
+          </p>
+          <a href="{{ url_for('main.news') }}" class="small">See all IPO news →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+{% if subscriptions %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+fetch("{{ url_for('ipo.subscription_trend_json', ipo_id=ipo.id) }}")
+  .then(r => r.json())
+  .then(data => {
+    const ctx = document.getElementById('subTrendChart');
+    if (!ctx || !data.labels.length) return;
+    new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: data.labels,
+        datasets: [
+          { label: 'Retail', data: data.retail, borderColor: '#3D7BD9', tension: .35 },
+          { label: 'QIB', data: data.qib, borderColor: '#D9A441', tension: .35 },
+          { label: 'NII', data: data.nii, borderColor: '#1FAE7F', tension: .35 },
+          { label: 'Overall', data: data.overall, borderColor: '#E5484D', tension: .35 },
+        ]
+      },
+      options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+    });
+  });
+</script>
+{% endif %}
+{% endblock %}

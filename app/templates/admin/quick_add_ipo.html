@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Quick Add IPO — Admin{% endblock %}
+{% block content %}
+<section class="section-sm">
+  <div class="container-xl container-narrow-lg">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <span class="eyebrow">Admin</span>
+        <h2 class="mb-0">Add New IPO</h2>
+      </div>
+      <div class="d-flex gap-2">
+        <a href="{{ url_for('admin.manage_ipos') }}" class="btn btn-outline-line btn-sm"><i class="bi bi-list-ul"></i> All IPOs</a>
+        <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-line btn-sm"><i class="bi bi-shield-lock"></i> Admin Panel</a>
+      </div>
+    </div>
+
+    <form method="post" enctype="multipart/form-data" novalidate>
+      {{ form.hidden_tag() }}
+
+      <div class="panel panel-pad mb-4">
+        <h6 class="mb-3">Basic Information</h6>
+        <div class="row g-3">
+          <div class="col-md-6">{{ form.company_name.label(class="form-label") }}{{ form.company_name(class="form-control") }}</div>
+          <div class="col-md-6">{{ form.sector.label(class="form-label") }}{{ form.sector(class="form-control") }}</div>
+          <div class="col-md-4">{{ form.exchange.label(class="form-label") }}{{ form.exchange(class="form-select") }}</div>
+          <div class="col-md-4">{{ form.ipo_type.label(class="form-label") }}{{ form.ipo_type(class="form-select") }}</div>
+          <div class="col-md-4">{{ form.status.label(class="form-label") }}{{ form.status(class="form-select") }}</div>
+          <div class="col-md-6">{{ form.logo.label(class="form-label") }}{{ form.logo(class="form-control") }}</div>
+          <div class="col-md-6">{{ form.prospectus.label(class="form-label") }}{{ form.prospectus(class="form-control") }}</div>
+        </div>
+      </div>
+
+      <div class="panel panel-pad mb-4">
+        <h6 class="mb-3">Timeline</h6>
+        <div class="row g-3">
+          <div class="col-md-4">{{ form.issue_open_date.label(class="form-label") }}{{ form.issue_open_date(class="form-control") }}</div>
+          <div class="col-md-4">{{ form.issue_close_date.label(class="form-label") }}{{ form.issue_close_date(class="form-control") }}</div>
+          <div class="col-md-4">{{ form.listing_date.label(class="form-label") }}{{ form.listing_date(class="form-control") }}</div>
+        </div>
+      </div>
+
+      <div class="panel panel-pad mb-4">
+        <h6 class="mb-3">Pricing & Lot Details</h6>
+        <div class="row g-3">
+          <div class="col-md-3">{{ form.price_band_low.label(class="form-label") }}{{ form.price_band_low(class="form-control") }}</div>
+          <div class="col-md-3">{{ form.price_band_high.label(class="form-label") }}{{ form.price_band_high(class="form-control") }}</div>
+          <div class="col-md-3">{{ form.issue_price.label(class="form-label") }}{{ form.issue_price(class="form-control") }}</div>
+          <div class="col-md-3">{{ form.face_value.label(class="form-label") }}{{ form.face_value(class="form-control") }}</div>
+          <div class="col-md-4">{{ form.lot_size.label(class="form-label") }}{{ form.lot_size(class="form-control") }}</div>
+          <div class="col-md-4">{{ form.min_investment.label(class="form-label") }}{{ form.min_investment(class="form-control") }}</div>
+          <div class="col-md-4">{{ form.max_investment.label(class="form-label") }}{{ form.max_investment(class="form-control") }}</div>
+        </div>
+      </div>
+
+      <div class="panel panel-pad mb-4">
+        <h6 class="mb-3">Issue Size & Quota</h6>
+        <div class="row g-3">
+          <div class="col-md-4">{{ form.issue_size_cr.label(class="form-label") }}{{ form.issue_size_cr(class="form-control") }}</div>
+          <div class="col-md-4">{{ form.fresh_issue_cr.label(class="form-label") }}{{ form.fresh_issue_cr(class="form-control") }}</div>
+          <div class="col-md-4">{{ form.offer_for_sale_cr.label(class="form-label") }}{{ form.offer_for_sale_cr(class="form-control") }}</div>
+          <div class="col-md-4">{{ form.retail_quota_pct.label(class="form-label") }}{{ form.retail_quota_pct(class="form-control") }}</div>
+          <div class="col-md-4">{{ form.qib_quota_pct.label(class="form-label") }}{{ form.qib_quota_pct(class="form-control") }}</div>
+          <div class="col-md-4">{{ form.nii_quota_pct.label(class="form-label") }}{{ form.nii_quota_pct(class="form-control") }}</div>
+        </div>
+      </div>
+
+      <div class="panel panel-pad mb-4">
+        <h6 class="mb-3">Registrar & Lead Manager</h6>
+        <div class="row g-3">
+          <div class="col-md-6">{{ form.registrar.label(class="form-label") }}{{ form.registrar(class="form-control") }}</div>
+          <div class="col-md-6">{{ form.lead_manager.label(class="form-label") }}{{ form.lead_manager(class="form-control") }}</div>
+        </div>
+      </div>
+
+      <div class="panel panel-pad mb-4">
+        <h6 class="mb-3">Company Details</h6>
+        <div class="mb-3">{{ form.description.label(class="form-label") }}{{ form.description(class="form-control", rows=4) }}</div>
+        <div class="mb-3">{{ form.pros.label(class="form-label") }}{{ form.pros(class="form-control", rows=3) }}</div>
+        <div class="mb-3">{{ form.cons.label(class="form-label") }}{{ form.cons(class="form-control", rows=3) }}</div>
+        <div class="mb-0">{{ form.objects_of_issue.label(class="form-label") }}{{ form.objects_of_issue(class="form-control", rows=3) }}</div>
+      </div>
+
+      <div class="panel panel-pad mb-4">
+        <h6 class="mb-3">Market Data</h6>
+        <div class="row g-3">
+          <div class="col-md-3">{{ form.gmp.label(class="form-label") }}{{ form.gmp(class="form-control") }}</div>
+          <div class="col-md-3">{{ form.expected_listing_price.label(class="form-label") }}{{ form.expected_listing_price(class="form-control") }}</div>
+          <div class="col-md-3">{{ form.listing_gain_pct.label(class="form-label") }}{{ form.listing_gain_pct(class="form-control") }}</div>
+          <div class="col-md-3">{{ form.current_market_price.label(class="form-label") }}{{ form.current_market_price(class="form-control") }}</div>
+        </div>
+      </div>
+
+      <div class="d-flex gap-2">
+        {{ form.submit(class="btn btn-gold") }}
+        <a href="{{ url_for('admin.manage_ipos') }}" class="btn btn-outline-line">Cancel</a>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,82 @@
+/* =========================================================================
+   auth.css — login, register, password reset & profile pages
+   Depends on design tokens defined in style.css
+   ========================================================================= */
+
+.auth-wrap{
+  min-height:calc(100vh - 64px);
+  display:flex;align-items:center;justify-content:center;
+  padding:3rem 1rem;
+  position:relative;
+  overflow:hidden;
+  background:
+    radial-gradient(ellipse 700px 380px at 85% -10%, rgba(217,164,65,.14), transparent 60%),
+    linear-gradient(180deg,var(--ink-950),var(--ink-900));
+}
+.auth-wrap::before{
+  content:'';position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px);
+  background-size:36px 36px;
+  mask-image:radial-gradient(ellipse 60% 60% at 50% 30%, black, transparent);
+  pointer-events:none;
+}
+
+.auth-card{
+  position:relative;
+  background:var(--card);
+  border-radius:var(--radius-lg);
+  box-shadow:var(--shadow-lift);
+  padding:2.5rem;
+  width:100%;
+  max-width:440px;
+  animation:authRise .5s cubic-bezier(.2,.8,.2,1) both;
+}
+@keyframes authRise{
+  from{opacity:0;transform:translateY(18px) scale(.98);}
+  to{opacity:1;transform:translateY(0) scale(1);}
+}
+
+/* Glass variant used for profile page hero strip, if needed */
+.auth-card.glass{padding:2.5rem;}
+
+.auth-card .eyebrow{display:block;margin-bottom:.25rem;}
+
+.auth-divider{
+  display:flex;align-items:center;gap:.75rem;margin:1.5rem 0;
+  color:var(--text-500);font-size:.8rem;
+}
+.auth-divider::before, .auth-divider::after{
+  content:'';flex:1;height:1px;background:var(--line);
+}
+
+.input-with-icon{position:relative;}
+.input-with-icon input{padding-left:2.6rem;}
+.input-with-icon .icon{
+  position:absolute;left:.9rem;top:50%;transform:translateY(-50%);
+  color:var(--text-500);font-size:.95rem;pointer-events:none;
+}
+
+.password-toggle{
+  position:absolute;right:.75rem;top:50%;transform:translateY(-50%);
+  background:none;border:none;color:var(--text-500);cursor:pointer;font-size:.85rem;
+}
+
+/* Password strength meter (optional progressive enhancement) */
+.pw-strength{height:5px;border-radius:99px;background:var(--paper-dim);overflow:hidden;margin-top:.4rem;}
+.pw-strength > span{display:block;height:100%;width:0%;transition:width .25s ease, background .25s ease;}
+.pw-strength.weak > span{width:33%;background:var(--coral);}
+.pw-strength.medium > span{width:66%;background:var(--amber);}
+.pw-strength.strong > span{width:100%;background:var(--emerald);}
+
+/* Profile page avatar upload block */
+.avatar-upload{
+  display:flex;align-items:center;gap:1rem;padding:1rem;border:1px dashed var(--line);
+  border-radius:var(--radius-md);background:var(--paper-dim);
+}
+
+@media (max-width:576px){
+  .auth-card{padding:1.75rem;}
+  .auth-wrap{padding:2rem 1rem;}
+}

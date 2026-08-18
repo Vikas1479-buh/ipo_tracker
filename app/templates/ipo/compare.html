@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Compare IPOs — IPO Ledger{% endblock %}
+{% block content %}
+<section class="section-sm">
+  <div class="container-xl">
+    <span class="eyebrow">Side by Side</span>
+    <h2 class="mt-1 mb-4">Compare IPOs</h2>
+
+    <form id="compare-select-form" method="get" class="panel panel-pad mb-4">
+      <label class="form-label">Select up to 4 IPOs to compare</label>
+      <div class="row g-2">
+        {% for i in all_ipos %}
+          <div class="col-md-3 col-6">
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" name="ids" value="{{ i.id }}" id="cmp{{ i.id }}"
+                     {% if ipos and i in ipos %}checked{% endif %}
+                     onchange="updateCompareUrl()">
+              <label class="form-check-label small" for="cmp{{ i.id }}">{{ i.company_name }}</label>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+      <button type="button" class="btn btn-gold btn-sm mt-3" onclick="submitCompare()">Compare Selected</button>
+    </form>
+
+    {% if ipos %}
+      <div class="table-responsive panel panel-pad">
+        <table class="table table-ipo">
+          <thead>
+            <tr>
+              <th>Attribute</th>
+              {% for i in ipos %}<th>{{ i.company_name }}</th>{% endfor %}
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Sector</td>{% for i in ipos %}<td>{{ i.sector or '—' }}</td>{% endfor %}</tr>
+            <tr><td>Exchange</td>{% for i in ipos %}<td>{{ i.exchange or '—' }}</td>{% endfor %}</tr>
+            <tr><td>Status</td>{% for i in ipos %}<td><span class="badge-status badge-{{ i.computed_status }}">{{ i.computed_status|capitalize }}</span></td>{% endfor %}</tr>
+            <tr><td>Price Band</td>{% for i in ipos %}<td>₹{{ i.price_band_low or '—' }}–₹{{ i.price_band_high or '—' }}</td>{% endfor %}</tr>
+            <tr><td>Lot Size</td>{% for i in ipos %}<td>{{ i.lot_size or '—' }}</td>{% endfor %}</tr>
+            <tr><td>Issue Size</td>{% for i in ipos %}<td>{{ i.issue_size_cr|cr }}</td>{% endfor %}</tr>
+            <tr><td>GMP</td>{% for i in ipos %}<td>{{ i.gmp|inr }}</td>{% endfor %}</tr>
+            <tr><td>Listing Gain</td>{% for i in ipos %}<td>{{ i.listing_gain_pct if i.listing_gain_pct is not none else '—' }}%</td>{% endfor %}</tr>
+            <tr><td>Latest Revenue</td>{% for i in ipos %}<td>{{ (i.latest_financial.revenue_cr if i.latest_financial else None)|cr }}</td>{% endfor %}</tr>
+            <tr><td>Latest Profit</td>{% for i in ipos %}<td>{{ (i.latest_financial.profit_cr if i.latest_financial else None)|cr }}</td>{% endfor %}</tr>
+            <tr><td>EPS</td>{% for i in ipos %}<td>{{ i.latest_financial.eps if i.latest_financial and i.latest_financial.eps is not none else '—' }}</td>{% endfor %}</tr>
+            <tr><td>P/E Ratio</td>{% for i in ipos %}<td>{{ i.latest_financial.pe_ratio if i.latest_financial and i.latest_financial.pe_ratio is not none else '—' }}</td>{% endfor %}</tr>
+            <tr><td>ROE</td>{% for i in ipos %}<td>{{ i.latest_financial.roe_pct if i.latest_financial and i.latest_financial.roe_pct is not none else '—' }}%</td>{% endfor %}</tr>
+            <tr><td>ROCE</td>{% for i in ipos %}<td>{{ i.latest_financial.roce_pct if i.latest_financial and i.latest_financial.roce_pct is not none else '—' }}%</td>{% endfor %}</tr>
+            <tr><td>Overall Subscription</td>{% for i in ipos %}<td>{{ i.overall_subscription if i.overall_subscription is not none else '—' }}{% if i.overall_subscription is not none %}x{% endif %}</td>{% endfor %}</tr>
+            <tr><td>Registrar</td>{% for i in ipos %}<td>{{ i.registrar or '—' }}</td>{% endfor %}</tr>
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="panel panel-pad text-center text-muted py-5">Select IPOs above to compare them side by side.</div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function submitCompare(){
+  const checked = Array.from(document.querySelectorAll('#compare-select-form input:checked')).map(c => c.value);
+  window.location.href = "{{ url_for('ipo.compare') }}?ids=" + checked.join(',');
+}
+</script>
+{% endblock %}

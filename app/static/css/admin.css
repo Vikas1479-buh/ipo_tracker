@@ -1,0 +1,52 @@
+/* =========================================================================
+   admin.css — admin panel: CRUD forms, management tables, user controls
+   Depends on design tokens defined in style.css
+   ========================================================================= */
+
+/* Admin sidebar gets a slightly different accent than user dashboard */
+.side-nav.side-nav-admin .side-link.active{color:var(--blue);}
+
+/* Form section panels inside Add/Edit IPO */
+.form-section-title{
+  font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--text-500);
+  font-weight:700;margin-bottom:1rem;display:flex;align-items:center;gap:.5rem;
+}
+.form-section-title::after{content:'';flex:1;height:1px;background:var(--line);}
+
+/* Row actions in management tables */
+.row-actions{display:flex;gap:.5rem;justify-content:flex-end;}
+.row-actions form{display:inline;}
+
+/* Status pill selector used in admin IPO form */
+.status-pill-group{display:flex;gap:.5rem;flex-wrap:wrap;}
+.status-pill-group .form-check{
+  border:1px solid var(--line);border-radius:99px;padding:.4rem 1rem .4rem .6rem;
+}
+
+/* Danger zone box (delete confirmations, destructive settings) */
+.danger-zone{
+  border:1px dashed var(--coral);border-radius:var(--radius-md);
+  background:var(--coral-soft);padding:1.25rem 1.5rem;
+}
+
+/* Subscription snapshot mini-form */
+.mini-form-grid{
+  display:grid;grid-template-columns:repeat(5, 1fr) auto;gap:.6rem;align-items:end;
+}
+@media (max-width:768px){
+  .mini-form-grid{grid-template-columns:1fr 1fr;}
+}
+
+/* Admin stat cards - compact numeric emphasis */
+.admin-stat .stat-value{font-size:1.7rem;}
+
+/* User role/status badges (map onto shared badge-pill classes) */
+.role-badge-admin{background:rgba(61,123,217,.14);color:var(--blue);}
+.role-badge-user{background:var(--paper-dim);color:var(--text-700);}
+
+/* Empty state block used across admin tables */
+.empty-state{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:3rem 1rem;text-align:center;color:var(--text-500);
+}
+.empty-state .empty-icon{font-size:2rem;margin-bottom:.75rem;}

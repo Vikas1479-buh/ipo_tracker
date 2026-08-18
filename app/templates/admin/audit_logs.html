@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Audit Logs — Admin{% endblock %}
+{% block content %}
+<div class="row g-0">
+  <div class="col-lg-2 side-nav d-none d-lg-block">
+    <a class="side-link" href="{{ url_for('admin.dashboard') }}"><i class="bi bi-bar-chart-line"></i> Overview</a>
+    <a class="side-link" href="{{ url_for('admin.manage_ipos') }}"><i class="bi bi-file-earmark-text"></i> Manage IPOs</a>
+    <a class="side-link" href="{{ url_for('admin.manage_news') }}"><i class="bi bi-newspaper"></i> Manage News</a>
+    <a class="side-link" href="{{ url_for('admin.manage_categories') }}"><i class="bi bi-tags"></i> Categories</a>
+    <a class="side-link" href="{{ url_for('admin.manage_users') }}"><i class="bi bi-people"></i> Manage Users</a>
+    <a class="side-link active" href="{{ url_for('admin.audit_logs') }}"><i class="bi bi-clock-history"></i> Audit Logs</a>
+    <a class="side-link" href="{{ url_for('admin.export_hub') }}"><i class="bi bi-download"></i> Export Data</a>
+    <a class="side-link" href="{{ url_for('main.home') }}"><i class="bi bi-house"></i> View Site</a>
+  </div>
+  <div class="col-lg-10">
+    <section class="section-sm">
+      <div class="container-xl">
+        <div class="section-head">
+          <h2 class="mb-0">Audit Logs</h2>
+          <a href="{{ url_for('admin.export_audit_logs_csv') }}" class="btn btn-outline-line btn-sm"><i class="bi bi-download"></i> Export CSV</a>
+        </div>
+
+        <div class="panel">
+          <table class="table table-ipo mb-0">
+            <thead><tr><th class="ps-4">Actor</th><th>Action</th><th>Target</th><th>Details</th><th class="pe-4">When</th></tr></thead>
+            <tbody>
+              {% for log in logs %}
+                <tr>
+                  <td class="ps-4">{{ log.actor.full_name if log.actor else 'System' }}</td>
+                  <td>
+                    <span class="badge-pill {{ 'badge-danger' if log.action == 'delete' else 'badge-success' if log.action == 'create' else 'badge-info' }}">
+                      {{ log.action|replace('_', ' ')|capitalize }}
+                    </span>
+                  </td>
+                  <td>{{ log.target_type }} <span class="text-muted small">#{{ log.target_id }}</span> — {{ log.target_label or '—' }}</td>
+                  <td class="text-muted small">{{ log.details or '—' }}</td>
+                  <td class="pe-4 font-mono small">{{ log.created_at.strftime('%d %b %Y, %H:%M') }}</td>
+                </tr>
+              {% else %}
+                <tr><td colspan="5" class="text-center text-muted py-4">No admin actions logged yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        {% if pagination.pages > 1 %}
+          <nav class="mt-4">
+            <ul class="pagination justify-content-center">
+              {% for p in range(1, pagination.pages + 1) %}
+                <li class="page-item {{ 'active' if p == pagination.page }}"><a class="page-link" href="{{ url_for('admin.audit_logs', page=p) }}">{{ p }}</a></li>
+              {% endfor %}
+            </ul>
+          </nav>
+        {% endif %}
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}
